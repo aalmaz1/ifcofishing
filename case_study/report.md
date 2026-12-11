@@ -251,7 +251,16 @@ TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
 - Only 6/92 engines flag `goo.su` — expected for a **popular, top-10K shortener**: high-traffic services get abused daily and stay below detection thresholds. A low score here does **not** mean safety.
 - The verdicts are consistent in kind: *phishing* (Gridinsoft, SafeToOpen, Xcitium) and *malicious* (Bkav, DNS8, Viettel).
 - Registrar **REG.ru** (Russian) aligns with the Russian-language injection block in the email.
-- The **SmokeLoader** association (Cluster25) is historical (3 years ago) — it shows the shortener's infrastructure has been used by malware operators before, which raises the priority of resolving the actual redirect target.
+- The **SmokeLoader** association (Cluster25) is historical (3 years ago) — it shows the shortener's infrastructure has been used by malware operators before, which raises the priority of resolving the actual redirect target
+
+**Additional reputation & archive checks (11 Dec 2026):**
+
+- [Google Safe Browsing](https://transparencyreport.google.com/safe-browsing/search?url=https://dreimbuko.buzz/) — **"No unsafe content found"** (page updated 11 Dec 2026): the landing is not yet flagged
+- [Cisco Talos](https://talosintelligence.com/reputation_center/lookup?search=dreimbuko.buzz) — Web Reputation **Unknown**, **not** on the Talos block list, no email volume
+- [Wayback Machine CDX](https://web.archive.org/cdx/search/cdx?url=dreimbuko.buzz&output=json) — **0 snapshots** of the landing (and 0 of `goo.su/WJXe0`): the payload page was never archived — the archive lead is closed
+- AbuseIPDB domain check — resolves to Cloudflare's shared proxy (`172.67.155.230`, whitelisted subnet, 0%): no signal is possible for a proxied domain
+- PhishTank — the search returned no evidence of a listing; the results were unfiltered, so this is treated as *inconclusive*, not as proof of absence
+- **Brand baseline:** [`ifco.com.tr` on urlscan](https://urlscan.io/api/v1/search/?q=page.domain:ifco.com.tr) shows only 1 public scan in 30 days (ours) and [0 OTX pulses](https://otx.alienvault.com/api/v1/indicators/domain/ifco.com.tr/general) — no prior targeting of the impersonated brand is visible
 
 ### 4.4 Live page / infrastructure
 
@@ -261,7 +270,7 @@ Facts from the urlscan.io scan:
 
 - **Domain age: 44 days** as of the scan (urlscan `domainAgeDays: 44`) — registered ~28 Oct 2026, one day after the TLS cert was issued (27 Oct 2026, issuer WE1). A short-lived domain, unlike the 5-year-old impersonated `ifco.com.tr`.
 - **Behind Cloudflare** (188.114.97.3 / 172.67.x / IPv6, AS13335, "Ascension Island" GeoIP) — origin IP hidden behind the proxy.
-- **Every public scan of the landing returned HTTP 403** with the Cloudflare challenge page (titles rotate by scanner locale: "Nur einen Moment…", "Just a moment…", "Un momento…", "רק רגע…", "Pieni hetki…"). The one known detonation that *passed* the challenge (HybridAnalysis, §4.7) was then deflected with a **302 to google.com** — the payload page has never been captured, apparently by design (cloaking or campaign off-switch).
+- **Every public scan of the landing returned HTTP 403** with the Cloudflare challenge page (titles rotate by scanner locale: "Nur einen Moment…", "Just a moment…", "Un momento…", "רק רגע…", "Pieni hetki…"). The one known detonation that *passed* the challenge (HybridAnalysis, §4.7) was then deflected with a **302 to google.com** — the payload page has never been captured, apparently by design (cloaking or campaign off-switch). Even the heaviest scans — up to **251 requests / 14.9 MB** ([example](https://urlscan.io/result/01a264a4-e97b-73de-8179-d00689cd0107/)) — still end at `403` with a challenge title (verified per-scan via the search API); their weight comes from the `goo.su` redirect chain (Yandex.Metrica, video/ad CDNs), not from the landing.
 - **The Russian-AS IP is the shortener's server, not the landing's** — `82.202.170.126` (AS29182, RU-JSCOT, JSC OT) is where `goo.su` resolved during the redirect chain; cross-referenced by the VT URL report, which associates `goo.su` with this IP. The landing itself sits behind Cloudflare. This matches the Russian-language lure and the REG.ru-registered shortener.
 - **`kw=1112SUR_INB_NEW_1`** — *looks like* a campaign/keyword tracking parameter (interpretation of the naming convention); suggests victims are tagged by traffic source. Pivot analysis of 21 scans shows a `DDMM`-date pattern across 11 short codes — see §4.6.
 - **Scan statistics:** `goo.su` scanned 394 times, `dreimbuko.buzz` **22 times** ([live counter](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/)), and urlscan found **14 similar pages on different IPs/domains/ASNs** — a signal that similar pages exist at scale; whether they belong to the *same* campaign is unverified.
@@ -286,6 +295,7 @@ Subdomains:        1 (apex only)
 - **Origin IP never observed** — passive DNS contains only Cloudflare addresses from day one; there is no pre-proxy history in VT's data.
 - **0/92 detections** — the reputation pipeline has not caught up with a 44-day-old domain (same pattern as `goo.su` scoring only 6/92).
 - **Stable registrant handle** across three WHOIS snapshots — the registration was not being rotated or re-registered during the campaign window.
+- **Wildcard TLS from birth:** [CertSpotter](https://api.certspotter.com/v1/issuances?domain=dreimbuko.buzz&include_subdomains=true&expand=dns_names) shows **5 certificates** covering `*.dreimbuko.buzz` + apex — three issued within ~1 minute on 27 Oct 2026 (16:26–16:27 UTC), then re-issues on 29 Oct and 3 Nov, all valid ~90 days (to late Jan 2027), none revoked. The wildcard signals the kit anticipated subdomains from day one.
 
 ![Landing page](../screenshots/urlscan.png)
 
@@ -375,6 +385,9 @@ The CTA chain runs through `goo.su` — a shortener the attacker does not own. P
 - **Documented SmokeLoader drop channel:** [URLhaus lists four `goo.su` URLs](https://urlhaus.abuse.ch/browse.php?search=goo.su) from mid-2023, every one tagged `dropped-by-SmokeLoader` — the same malware family as our VirusTotal verdict (§4.3), independently corroborated years before this campaign
 - **Still active in community feeds:** a full scan of the [OpenPhish community feed](https://openphish.com/feed.txt) (11 Dec 2026) contains `https://goo.su/UB3dx` as active phishing; our exact `goo.su/WJXe0` is not listed ([URLhaus search for `dreimbuko.buzz`](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) is also empty)
 - **Documented in abuse reports:** [AbuseIPDB](https://www.abuseipdb.com/check/82.202.170.126) lists **8 reports from 5 reporters** against `82.202.170.126` since 25 Aug 2026. Five of the eight explicitly name `goo.su` (hostname `main.goo.su`, domain `webdc.ru`, ISP JSC Datacenter, Moscow — IPInfo): a French reporter logged *"advertised spam domain in mail body"* spam campaigns (Aug 2026, Proxmox Mail Gateway body analysis) — **the same TTP as our email** (a `goo.su` link inside a bulk message); others report malware hosting (`goo.su/Cv1Tb`, Oct 2026) and credential-phishing impersonation (Banco Davivienda, Sep 2026). The overall confidence score is only **9% ("Caution")** because the reports are aging and the activity trend is decaying — a low score here reflects report staleness, not safety
+- **Server fingerprint:** [Shodan InternetDB](https://internetdb.shodan.io/82.202.170.126) shows only ports **80/443**, hostname `main.goo.su`, running **PHP 8.2.29** + Bootstrap 5.3.3 — Shodan associates 17 CVEs with the detected software versions (version-based association, *not* evidence of exploitation)
+- **Reverse-IP neighbors:** [HackerTarget](https://api.hackertarget.com/reverseiplookup/?q=82.202.170.126) resolves the IP to `goo.su` plus `puriva-life.com` — the neighbor has [0 OTX pulses](https://otx.alienvault.com/api/v1/indicators/domain/puriva-life.com/general), 0 urlscan scans, and an unreachable homepage; no evidence ties it to this campaign (unattributed co-host)
+- **IP's scan footprint:** urlscan [`page.ip:82.202.170.126`](https://urlscan.io/api/v1/search/?q=page.ip:82.202.170.126) — every scan touching the IP is part of the `goo.su` ecosystem (expired codes → localized 404 pages, one `share.google` hop); no other hosted property appears
 - Our exact URL has never been scanned by anyone — [search for `page.url:"https://goo.su/WJXe0"` returns 0 results](https://urlscan.io/api/v1/search/?q=page.url%3A%22https%3A%2F%2Fgoo.su%2FWJXe0%22)
 
 **Conclusion:** the attacker rented space on a long-lived, shared abuse platform — which is why individual short codes leave little trace while the platform itself carries years of malware history.
@@ -433,6 +446,12 @@ The CTA chain runs through `goo.su` — a shortener the attacker does not own. P
 | [OpenPhish community feed](https://openphish.com/feed.txt) | full active-phishing feed scan (11 Dec 2026) — landing absent, `goo.su/UB3dx` present |
 | [MalwareBazaar](https://bazaar.abuse.ch/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af/) | hash lookup of the HybridAnalysis URL-sample — no records |
 | [AbuseIPDB](https://www.abuseipdb.com/check/82.202.170.126) | abuse history of `82.202.170.126` — 8 reports / 5 reporters since Aug 2026, all tied to `goo.su`; confidence 9% "Caution" (decaying) |
+| [Wayback Machine CDX](https://web.archive.org/cdx/search/cdx?url=dreimbuko.buzz&output=json) | archive check — 0 snapshots of the landing and of `goo.su/WJXe0` |
+| [Google Safe Browsing](https://transparencyreport.google.com/safe-browsing/search?url=https://dreimbuko.buzz/) | transparency report — "No unsafe content found" (11 Dec 2026) |
+| [Cisco Talos](https://talosintelligence.com/reputation_center/lookup?search=dreimbuko.buzz) | reputation lookup — Unknown, not on the block list |
+| [CertSpotter](https://api.certspotter.com/v1/issuances?domain=dreimbuko.buzz&include_subdomains=true&expand=dns_names) | certificate transparency — 5 wildcard certs, 3 issued within the first minute of the domain's life |
+| [Shodan InternetDB](https://internetdb.shodan.io/82.202.170.126) | host fingerprint of the shortener's server — ports, PHP version, version-associated CVEs |
+| [HackerTarget reverse IP](https://api.hackertarget.com/reverseiplookup/?q=82.202.170.126) | co-hosted domains on `82.202.170.126` |
 
 ---
 
@@ -448,10 +467,14 @@ The CTA chain runs through `goo.su` — a shortener the attacker does not own. P
 - [OpenPhish community feed](https://openphish.com/feed.txt) (full scan): landing not listed; `goo.su/UB3dx` active — the shortener keeps serving other campaigns
 - [MalwareBazaar](https://bazaar.abuse.ch/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af/): no records for the HybridAnalysis URL-sample hash
 - [AbuseIPDB](https://www.abuseipdb.com/check/82.202.170.126): 8 reports from 5 reporters since 25 Aug 2026, five explicitly naming `goo.su` (spam-in-mail-body campaigns, malware hosting, phishing); confidence 9% "Caution" — report staleness, not safety
+- Wayback Machine: **0 snapshots** of the landing and of `goo.su/WJXe0` — payload never archived; Google Safe Browsing: no unsafe content (11 Dec); Cisco Talos: Unknown, not blocklisted; PhishTank: no evidence (inconclusive)
+- CertSpotter: 5 wildcard certificates (3 within the first minute of birth, re-issues 29 Oct / 3 Nov); Shodan InternetDB + HackerTarget reverse IP: server runs PHP 8.2.29, neighbors are `goo.su` and an unattributed `puriva-life.com` (0 pulses, 0 scans)
+- Brand baseline: `ifco.com.tr` — 1 urlscan scan in 30 days (ours), 0 OTX pulses — no prior targeting visible
+- Tried and failed/inconclusive this round: SpamCop blocklist lookup, archive.ph, GreyNoise API (fetch errors); PhishTank search did not filter
 - WHOIS/DNS of the impersonated domain, button-route verification ([scan](https://urlscan.io/result/01a26645-7678-7429-9326-290de3f13e64/)), VT domain + URL reports
 
 **Open leads (not yet completed):**
 
 1. **Abuse reports** — `abuse@mailtrap.io` (deferred) and the impersonated brand (IFCO)
 
-**Diminishing returns:** capturing the live payload page. Cloudflare stops scanners; the one sandbox that passed the challenge was deflected to google.com (§4.7). A real browser from a residential IP *might* receive the payload, but interacting with live phishing infrastructure to compare cloaking behavior is outside the safe methodology of this study.
+**Diminishing returns:** capturing the live payload page. Cloudflare stops scanners; the one sandbox that passed the challenge was deflected to google.com (§4.7); the archives are empty — Wayback has 0 snapshots of the landing or the short URL (§4.3). A real browser from a residential IP *might* receive the payload, but interacting with live phishing infrastructure to compare cloaking behavior is outside the safe methodology of this study.
