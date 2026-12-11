@@ -155,7 +155,7 @@ Hop 3:  Gmail internal delivery (IPv6, SMTP id jb42csp63307mab)
 |-----|------|--------|
 | `https://goo.su/WJXe0` | URL shortener, injected lure link — **primary suspect** | HTML body |
 | **`https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** | **effective URL after redirects** — destination of the hostile link; `kw=` looks like a campaign/tracking parameter (interpretation of the name) | urlscan.io |
-| `https://www.ifco.com.tr/fair/badge/email/verify?token=sJQXgaBHDfPvv1XpHCzGF8yZCSex9&email=super.almz2013%40gmail.com` | `CREATE MY BADGE` CTA — appears to be the real site's route; **needs verification** | HTML body |
+| `https://www.ifco.com.tr/fair/badge/email/verify?token=sJQXgaBHDfPvv1XpHCzGF8yZCSex9&email=super.almz2013%40gmail.com` | `CREATE MY BADGE` CTA — **verified genuine**: the route exists on the real site (see §4.5). Verification state returned: *failed* (token expired/used) | HTML body / urlscan.io |
 | `https://www.ifco.com.tr/assets/images/email/logo_1.png` | logo loaded from real domain | HTML body |
 | `https://u4193706817.mailtrapsend.com/op/mxt8K…gif` | 1×1 open-tracking pixel (Mailtrap) | HTML body |
 
@@ -263,6 +263,19 @@ Facts from the urlscan.io scan:
 
 ![Landing page](../screenshots/urlscan.png)
 
+### 4.5 CTA button verification
+
+**Service:** urlscan.io — [scan of the `CREATE MY BADGE` button URL](https://urlscan.io/result/01a26645-7678-7429-9326-290de3f13e64/) (submitted 11 Dec 2026 from KR, scanned from TR)
+
+**Result: the route is genuine.** The URL served the real `www.ifco.com.tr` site (5-year-old domain, Cloudflare, first-ever scan of the domain on urlscan, no classification):
+
+- Page rendered the legitimate IFCO layout: event banner "February 3-6, 2027, Istanbul Expo Center", full site navigation (About / Exhibitors / Products / Visitors / Events / Media / Blog / Contact Us), language switcher, cookie banner
+- Footer confirms ownership: *"This fair is organized by ITKIB Fairs. © 2026 IFCO, Türkiye"*
+- The verification block itself returned **"Verification failed — please check information"** — expected when scanning a single-use/expired token after the fact; it does not indicate tampering
+- No forms in the DOM, no redirect off-domain, nothing malicious in the response
+
+**Conclusion:** the attacker kept the original legitimate CTA intact and injected only the hostile paragraph above it. The email is therefore a *modified legitimate campaign*, not a fully forged one — consistent with the `Feedback-ID` evidence in §2.3.
+
 ---
 
 ## 5. Attack profile
@@ -270,7 +283,7 @@ Facts from the urlscan.io scan:
 - **Goal:** *suspected* credential harvesting or traffic redirection — the injected link resolves to `dreimbuko.buzz` after a multi-hop redirect chain. The page itself was not captured (Cloudflare challenge), so the exact payload is **unconfirmed**
 - **Impersonating:** IFCO — Istanbul Fashion Connection (real brand: real domain per WHOIS, real logo loaded from `www.ifco.com.tr`)
 - **Delivery mechanism:** the message traveled a **pre-existing, legitimate sending path** — Mailtrap relay (`45.158.83.8`, redirects to the official `mailtrap.io`) authorized by the domain's own SPF/DKIM records, hence all checks passed
-- **Payload delivery:** a Russian-language lure paragraph (`Dear Вау! … бонус …`) spliced into an otherwise coherent English campaign template → `goo.su` shortener → `dreimbuko.buzz`
+- **Payload delivery:** a Russian-language lure paragraph (`Dear Вау! … бонус …`) spliced into an otherwise coherent English campaign template → `goo.su` shortener → `dreimbuko.buzz`. The original CTA button was left untouched and verified genuine (§4.5)
 - **Most likely compromise vector (hypothesis):** unauthorized use of an existing Mailtrap sending account configured for `mail.ifco.com.tr` (campaign `IFCO_Badge_Verification_EN` already present). Alternatives not excluded by the headers: leaked credentials, rogue insider/agency access, or compromise of a system that can trigger Mailtrap sends
 - **Why it works:** recipients (and mail filters) see `authentication: pass` and a real brand's template — the only red flags are the injected paragraph and the shortener
 - **Infrastructure signals:** ~1-month-old `.buzz` domain behind Cloudflare, a Russian-AS IP among contacted addresses (`82.202.170.126` / AS29182), REG.ru-registered shortener with a negative community score — consistent with purpose-built campaign infrastructure rather than a one-off
