@@ -1,0 +1,308 @@
+# Case study: phishing email breakdown
+
+> **Date received:** 11 December 2026, 16:52 (local) / 08:52:48 GMT
+> **Mail provider:** Gmail
+> **Attack type:** credential harvesting (suspected) — phishing delivered over **legitimate** transactional-email infrastructure
+> **Severity:** medium–high — hostile content delivered through fully authenticated legitimate infrastructure; final redirect target identified (`dreimbuko.buzz`), payload page itself not captured (Cloudflare challenge)
+> **Evidence:** [ifco-email-print.pdf](../evidence/ifco-email-print.pdf)
+
+---
+
+## 1. First look at the email
+
+**Sender:** `IFCO <noreply@mail.ifco.com.tr>`
+**Subject:** `IFCO - Create Your Badge`
+**To:** `super.almz2013@gmail.com`
+
+Full body as received (plain-text view):
+
+```text
+CREATE YOUR BADGE NOW FOR FAST-TRACK ENTRY
+
+Dear Вау! Ваш уникальный бонус ждёт вас! Посмотрите детали по ссылке
+https://goo.su/WJXe0,
+
+Your online registration for the IFCO - Istanbul Fashion Connection Apparel &
+Fashion Exhibition, which will be held at the Istanbul Expo Center on
+February 3-6 2027, has been successful.
+
+Please create your badge to benefit from the advantages of fast entry.
+
+CREATE MY BADGE
+
+IFCO - Istanbul Fashion Connection
+```
+
+### Phishing indicators
+
+- [x] **Linguistic inconsistency** — an English marketing email with a Russian lure injected mid-sentence: *"Dear Вау! Ваш уникальный бонус ждёт вас! Посмотрите детали по ссылке https://goo.su/WJXe0,"*. The template merges `Dear {name}` with a localized bonus offer — a clear sign of list-based mass mailing with a dynamic injection block.
+- [x] **URL shortener** — `https://goo.su/WJXe0` hides the final destination. The legitimate part of the template never contains raw shorteners.
+- [x] **Urgency / action framing** — "CREATE YOUR BADGE NOW FOR FAST-TRACK ENTRY" pushes the recipient to click without thinking.
+- [x] **Context spoofing** — borrows the IFCO brand: a clean, professional layout and the logo loaded from the real `www.ifco.com.tr`. Event details (Istanbul Expo Center, Feb 3–6 2027) are as stated in the email itself — not independently verified.
+- [x] **Mixed template** — a single hostile paragraph spliced into an otherwise coherent English HTML template. Combined with the `Feedback-ID` campaign name (§2.3), this is *consistent with* an existing legitimate campaign template being modified before sending — an inference, not a confirmed fact.
+- [x] **Sender domain check** — verified in §4.1: `ifco.com.tr` is a genuine, 5-year-old domain of İTKİB Fuarcılık A.Ş. The domain is **not** a look-alike; the anomaly is in the content and the sending path.
+
+**What caught my eye immediately:**
+
+The broken bilingual sentence is the giveaway. A real organizer would never ship `Dear Вау!` — the injection block collides with the English template, exposing the campaign as a mass mailing.
+
+*Gmail view: remote images blocked by default (the IFCO logo doesn't even load), Gmail's own language-detection banner, and the bilingual splice clearly visible mid-template.*
+
+![Email screenshot](../screenshots/email_body.png)
+
+---
+
+## 2. Email headers
+
+<details>
+<summary>Full raw headers (click to expand)</summary>
+
+```text
+Delivered-To: super.almz2013@gmail.com
+Received: by 2002:a05:7000:92a:b0:8e4:7cdc:ed7 with SMTP id jb42csp63307mab; Fri, 11 Dec 2026 00:52:48 -0800 (PST)
+X-Received: by 2002:a05:6214:419c:b0:921:6595:a2c6 with SMTP id 6a1803df08f44-923e52d70b1mr24228816d6.21.1796979168593; Fri, 11 Dec 2026 00:52:48 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1796979168; cv=none; d=google.com; s=arc-20260327; ...
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327; ...
+ARC-Authentication-Results: i=1; mx.google.com; dkim=pass header.i=@mailtrapsend.com header.s=rwmt2 header.b=yhaK9nIc; dkim=pass header.i=@mail.ifco.com.tr header.s=rwmt2 header.b=blenqISQ; spf=pass (google.com: domain of ndr-3d8bf310-f540-11f1-0000-f11143f705dc@mt86.mail.ifco.com.tr designates 45.158.83.8 as permitted sender) smtp.mailfrom=ndr-3d8bf310-f540-11f1-0000-f11143f705dc@mt86.mail.ifco.com.tr; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=ifco.com.tr
+Return-Path: <ndr-3d8bf310-f540-11f1-0000-f11143f705dc@mt86.mail.ifco.com.tr>
+Received: from smtp-83-8.mailtrap.live (smtp-83-8.mailtrap.live. [45.158.83.8]) by mx.google.com with ESMTPS id 6a1803df08f44-923e3f5cc52si15037806d6.265.2026.12.11.00.52.48 for <super.almz2013@gmail.com> (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256); Fri, 11 Dec 2026 00:52:48 -0800 (PST)
+Received-SPF: pass (google.com: domain of ndr-3d8bf310-f540-11f1-0000-f11143f705dc@mt86.mail.ifco.com.tr designates 45.158.83.8 as permitted sender) client-ip=45.158.83.8;
+Authentication-Results: mx.google.com; dkim=pass header.i=@mailtrapsend.com header.s=rwmt2 header.b=yhaK9nIc; dkim=pass header.i=@mail.ifco.com.tr header.s=rwmt2 header.b=blenqISQ; spf=pass (google.com: domain of ndr-3d8bf310-f540-11f1-0000-f11143f705dc@mt86.mail.ifco.com.tr designates 45.158.83.8 as permitted sender) smtp.mailfrom=ndr-3d8bf310-f540-11f1-0000-f11143f705dc@mt86.mail.ifco.com.tr; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=ifco.com.tr
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; x=1797324768; d=mailtrapsend.com; s=rwmt2; ...
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; x=1797324768; d=mail.ifco.com.tr; s=rwmt2; ...
+X-Mailer: Mailtrap/1.0
+CFBL-Address: fbl@smtp.mailtrap.live; report=arf
+X-Report-Abuse-To: abuse@mailtrap.io
+Received: from mail.ifco.com.tr by smtp.mailtrap.live with ESMTPSA 3cd222d5-f540-11f1-bda7-0affe20fdae1; Fri, Dec 11 2026 08:52:48 GMT
+Feedback-ID: IFCO_Badge_Verification_EN:1020874:transactional:mailtrap.io
+Message-ID: <3d8bf310-f540-11f1-0000-f11143f705dc@mail.ifco.com.tr>
+Date: Fri, 11 Dec 2026 08:52:48 +0000
+From: "IFCO" <noreply@mail.ifco.com.tr>
+Subject: IFCO - Create Your Badge
+To: super.almz2013@gmail.com
+Content-Type: text/html; charset=UTF-8
+```
+
+</details>
+
+### 2.1 Delivery chain (Received)
+
+```
+Hop 1:  mail.ifco.com.tr
+        → smtp.mailtrap.live (ESMTPSA submission, TLS)
+        Fri, 11 Dec 2026 08:52:48 GMT
+
+Hop 2:  smtp-83-8.mailtrap.live [45.158.83.8]
+        → mx.google.com (ESMTPS, TLS 1.3)
+        Fri, 11 Dec 2026 00:52:48 -0800
+
+Hop 3:  Gmail internal delivery (IPv6, SMTP id jb42csp63307mab)
+```
+
+**Analysis:**
+
+- The email did **not** go directly from the sender's mail server to Gmail. It was submitted through **Mailtrap** (`mailtrap.live` / `mailtrapsend.com`) — a legitimate SaaS transactional-email service — from IP **45.158.83.8**.
+- The submission hop shows `from mail.ifco.com.tr by smtp.mailtrap.live`: whoever sent this had working SMTP credentials for a Mailtrap account with the domain `mail.ifco.com.tr` configured.
+- Timestamps are consistent across all hops (08:52:48 GMT = 00:52:48 PST); no delivery delay, no queued retries.
+
+### 2.2 Authentication
+
+| Check | Result | What it means |
+|-------|--------|---------------|
+| SPF | **PASS** | `45.158.83.8` is an authorized sender for `mt86.mail.ifco.com.tr` — the message went *through* pre-existing authorized infrastructure, not a forged envelope |
+| DKIM | **PASS** (×2) | Valid signatures for `mailtrapsend.com` **and** `mail.ifco.com.tr`, both selector `rwmt2` — requires the DKIM private key held by the Mailtrap account |
+| DMARC | **PASS** but `p=NONE` | Alignment passed, **but the domain enforces no policy** (`p=NONE sp=NONE dis=NONE`) — DMARC is monitoring-only, nothing would reject a failure |
+| `Return-Path` | `<ndr-…@mt86.mail.ifco.com.tr>` | Mailtrap bounce/transactional address (`ndr-` prefix, `mt86` = Mailtrap sending host) |
+| `Message-ID` | `<3d8bf310-f540-11f1-0000-f11143f705dc@mail.ifco.com.tr>` | UUID matches the Return-Path envelope — generated server-side, consistent with Mailtrap submission |
+
+**Key takeaway:** every authentication check passed. The most consistent explanation — given the hostile content inside an authenticated, pre-configured sending path — is **unauthorized use of an existing Mailtrap account for `mail.ifco.com.tr`** (leaked credentials, rogue access, or a compromised upstream system are all possible variants; the headers alone cannot distinguish them). Either way: a textbook example of *SPF/DKIM/DMARC pass does not mean the email is safe*.
+
+### 2.3 Suspicious fields
+
+- `From:` — `IFCO <noreply@mail.ifco.com.tr>` (claimed)
+- `X-Mailer: Mailtrap/1.0` — sending client fingerprint
+- `Feedback-ID: IFCO_Badge_Verification_EN:1020874:transactional:mailtrap.io` — appears to encode campaign `IFCO_Badge_Verification_EN`, identifier `1020874`, type `transactional`, provider `mailtrap.io` (interpretation of Mailtrap's Feedback-ID format). Consistent with a pre-existing, pre-configured campaign being used for this send
+- `X-Report-Abuse-To: abuse@mailtrap.io` — reporting address (see §6)
+- Tracking pixel: `https://u4193706817.mailtrapsend.com/op/mxt8K…gif` (1×1) — Mailtrap open-tracking host; the `u4193706817` label *likely* identifies the sending account/subaccount (inference from the hostname pattern)
+
+---
+
+## 3. Indicators of compromise (IOC)
+
+### Domains
+
+| Domain | Purpose | Source |
+|--------|---------|--------|
+| `mail.ifco.com.tr` | claimed sending domain (DKIM-aligned) | From / Message-ID |
+| `mt86.mail.ifco.com.tr` | Mailtrap sending host (envelope sender) | Return-Path |
+| `ifco.com.tr` / `www.ifco.com.tr` | impersonated real brand domain; button + logo URLs | From / HTML body |
+| `mailtrap.live` | relay infrastructure (legitimate SaaS) | Received |
+| `mailtrapsend.com` | DKIM domain + open-tracking host | DKIM / pixel |
+| `goo.su` | URL shortener — **hostile injected link** | HTML body |
+| **`dreimbuko.buzz`** | **final destination of the injected link** (behind Cloudflare; page content not captured — only the challenge interstitial) | urlscan.io redirect chain |
+
+### IP addresses
+
+| IP | Host | Source |
+|----|------|--------|
+| `45.158.83.8` | `smtp-83-8.mailtrap.live` (Mailtrap relay) | Received / SPF |
+| `188.114.97.3` | `dreimbuko.buzz` (CLOUDFLARENET, AS13335 — proxied) | urlscan.io |
+| `82.202.170.126` | among the IPs contacted during the scan — **AS29182 RU-JSCOT JSC OT (Russia)**; exact role (redirect hop vs. contacted resource) to confirm from the scan's HTTP tab | urlscan.io |
+
+### URLs
+
+| URL | Type | Source |
+|-----|------|--------|
+| `https://goo.su/WJXe0` | URL shortener, injected lure link — **primary suspect** | HTML body |
+| **`https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** | **effective URL after redirects** — destination of the hostile link; `kw=` looks like a campaign/tracking parameter (interpretation of the name) | urlscan.io |
+| `https://www.ifco.com.tr/fair/badge/email/verify?token=sJQXgaBHDfPvv1XpHCzGF8yZCSex9&email=super.almz2013%40gmail.com` | `CREATE MY BADGE` CTA — appears to be the real site's route; **needs verification** | HTML body |
+| `https://www.ifco.com.tr/assets/images/email/logo_1.png` | logo loaded from real domain | HTML body |
+| `https://u4193706817.mailtrapsend.com/op/mxt8K…gif` | 1×1 open-tracking pixel (Mailtrap) | HTML body |
+
+### Other
+
+- Email addresses: `noreply@mail.ifco.com.tr`, `ndr-3d8bf310-f540-11f1-0000-f11143f705dc@mt86.mail.ifco.com.tr`, `fbl@smtp.mailtrap.live`, `abuse@mailtrap.io`
+- Identifiers visible in headers: campaign `IFCO_Badge_Verification_EN`, value `1020874` (Feedback-ID), label `u4193706817` (tracking host) — field semantics interpreted from Mailtrap formats, not confirmed against Mailtrap docs
+- Attachment hashes: none (no attachment)
+
+---
+
+## 4. Recon on the indicators
+
+### 4.1 WHOIS / domain registration
+
+**Service:** whois (`.tr` registry)
+**Result:**
+
+```text
+Domain Name: ifco.com.tr
+Domain Status: Active
+Transfer Status: The domain is LOCKED to transfer.
+
+Registrant:
+İTKİB FUARCILIK ANONİM ŞİRKETİ          (hidden on request)
+
+Registrar:
+İsimtescil Bilişim Anonim Şirketi, İstanbul, Türkiye (NIC handle: fp39)
+
+Domain Servers:
+fattouche.ns.cloudflare.com
+faye.ns.cloudflare.com
+
+Created on..............: 2021-Oct-04.
+Expires on..............: 2029-Oct-03.
+```
+
+**Observations:**
+
+- **Registration date: 4 October 2021** — a mature, 5-year-old domain, not a freshly registered look-alike.
+- **Registrant: İTKİB Fuarcılık A.Ş.** — the Turkish fair-organization company behind IFCO (Istanbul Fashion Connection). The impersonated brand and the sending domain are **the real thing**.
+- **Registrar:** İsimtescil (Turkish registrar) — consistent with a genuine Turkish business.
+- **Whois privacy:** hidden on request (normal for a legitimate company).
+- **Status:** Active, transfer LOCKED; NS on **Cloudflare**.
+- **Conclusion:** this is **not** a domain-spoofing or typosquatting case. The passing SPF/DKIM checks (§2.2) prove the domain's DNS already authorized Mailtrap *before* this message — the domain owner legitimately uses this sending path. Most likely the abuse happened at the **sending-account level**; full DNS compromise cannot be excluded from headers alone, but it is the less parsimonious explanation.
+
+**Checks performed after WHOIS (see §4.2):**
+
+1. SPF at the apex **confirms `include:smtp.mailtrap.live`** — Mailtrap is deliberately authorized by the domain owner.
+2. DMARC `p=none` — confirmed directly by Google's `Authentication-Results` header in this very message (`dmarc=pass (p=NONE sp=NONE dis=NONE)`); the apex DNS table does not show subdomain/host-specific records.
+3. MX records point at **Google Workspace**, not Mailtrap — the domain receives mail normally; Mailtrap is used only for outbound transactional sending.
+
+### 4.2 DNS records
+
+**Service:** DNS lookup web tool (records for `ifco.com.tr`, apex level)
+
+```text
+SOA    fattouche.ns.cloudflare.com dns.cloudflare.com …
+NS     fattouche.ns.cloudflare.com / faye.ns.cloudflare.com
+A      104.21.23.183 / 172.67.212.187          (Cloudflare proxied)
+AAAA   2606:4700:3031::ac43:d4bb / 2606:4700:3035::6815:17b7
+MX     aspmx.l.google.com (1), alt1–alt4.aspmx.l.google.com (5/10)
+TXT    v=spf1 include:_spf.google.com include:spf.sendi… include:smtp.mailtrap.live ~all
+TXT    brevo-code:699de91d876744f4b52b33ba85f796…
+TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
+```
+
+![DNS](../screenshots/dns.png)
+
+**Observations:**
+
+- **SPF explicitly includes `smtp.mailtrap.live`** — the sending path used by the phishing mail is authorized by the legitimate domain owner. This closes the loop: IFCO really does use Mailtrap for outbound mail, and the checks passed because the configuration is genuine.
+- The rest of the stack is a normal corporate/marketing setup: **Google Workspace** (MX), **Cloudflare** (NS/A), **Brevo/Sendinblue** (`brevo-code` TXT — marketing mail), Google site verification.
+- **Not visible in this apex-level table:** host-specific records (`rwmt2._domainkey.mail.ifco.com.tr`, `_dmarc.ifco.com.tr`). The DKIM record's existence is *proven* by the passing DKIM check in §2.2; the DMARC `p=none` policy is *proven* by Google's `Authentication-Results` header — both from the message itself rather than a live lookup.
+
+### 4.3 Reputation checks
+
+| Service | Result | Screenshot |
+|---------|--------|------------|
+| VirusTotal — `goo.su` | **6/92** engines flagged: Bkav, DNS8, Viettel TI = *Malicious*; Gridinsoft, SafeToOpen, Xcitium = *Phishing*. Community score **−76**, top-10K domain, registrar REG.ru. Last analysis: 11 Dec 2026 | ![VT](../screenshots/virustotal.png) |
+| VirusTotal crowdsourced context | **HIGH** — "Activity related to SMOKELOADER (source: Cluster25, 3 years ago): this domain is used by SMOKELOADER" | ![VT](../screenshots/virustotal.png) |
+| urlscan.io — `goo.su/WJXe0` (resolved **without clicking**) | **Redirect chain resolved:** `http://goo.su/WJXe0` → 307 → https → 307 → 301 → **`https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** → 307. Scanned 11 Dec 2026 from DE | ![urlscan](../screenshots/urlscan.png) |
+| urlscan.io — `45.158.83.8` (sending IP) | **Clean / legitimate:** `http://45.158.83.8/` → 307 → 302 → **`https://mailtrap.io/contact-details/`**. IP is `AS14618 AMAZON-AES` (AWS); `mailtrap.io` is a 13-year-old domain owned by **Railsware Products LLC** (US). No malicious classification | ![IP scan](../screenshots/ip_45_158_83_8.png) |
+| DNS lookup — `ifco.com.tr` | **Legitimate stack confirmed:** SPF includes `smtp.mailtrap.live`; MX → Google Workspace; NS → Cloudflare (see §4.2) | ![DNS](../screenshots/dns.png) |
+
+**Reading the VirusTotal result:**
+
+- Only 6/92 engines flag `goo.su` — expected for a **popular, top-10K shortener**: high-traffic services get abused daily and stay below detection thresholds. A low score here does **not** mean safety.
+- The verdicts are consistent in kind: *phishing* (Gridinsoft, SafeToOpen, Xcitium) and *malicious* (Bkav, DNS8, Viettel).
+- Registrar **REG.ru** (Russian) aligns with the Russian-language injection block in the email.
+- The **SmokeLoader** association (Cluster25) is historical (3 years ago) — it shows the shortener's infrastructure has been used by malware operators before, which raises the priority of resolving the actual redirect target.
+
+### 4.4 Live page / infrastructure
+
+**Effective URL:** `https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`
+
+Facts from the urlscan.io scan:
+
+- **Domain age: ~1 month** (per urlscan's age badge; TLS cert issued 27 Oct 2026 by WE1, 3-month validity) — a short-lived domain, unlike the 5-year-old impersonated `ifco.com.tr`.
+- **Behind Cloudflare** (188.114.97.3, AS13335, "Ascension Island" GeoIP) — origin IP hidden behind the proxy; the scan captured only the Cloudflare challenge page (title "Nur einen Moment…" / German "Just a moment…"), not the actual payload page.
+- **A Russian-AS IP appears among the addresses contacted during the scan** — `82.202.170.126`, AS29182 (RU-JSCOT, JSC OT, Russia). It is *consistent* with the Russian-language lure and the REG.ru-registered shortener, but its exact role (redirect hop vs. other contacted resource) needs the scan's HTTP tab to confirm.
+- **`kw=1112SUR_INB_NEW_1`** — *looks like* a campaign/keyword tracking parameter (interpretation of the naming convention); suggests victims are tagged by traffic source.
+- **Scan statistics:** `goo.su` scanned 394 times, `dreimbuko.buzz` **20 times**, and urlscan found **14 similar pages on different IPs/domains/ASNs** — a signal that similar pages exist at scale; whether they belong to the *same* campaign is unverified.
+- Neither urlscan nor Google Safe Browsing had classified the domain at scan time (fresh domain — reputation may not have caught up yet).
+
+![Landing page](../screenshots/urlscan.png)
+
+---
+
+## 5. Attack profile
+
+- **Goal:** *suspected* credential harvesting or traffic redirection — the injected link resolves to `dreimbuko.buzz` after a multi-hop redirect chain. The page itself was not captured (Cloudflare challenge), so the exact payload is **unconfirmed**
+- **Impersonating:** IFCO — Istanbul Fashion Connection (real brand: real domain per WHOIS, real logo loaded from `www.ifco.com.tr`)
+- **Delivery mechanism:** the message traveled a **pre-existing, legitimate sending path** — Mailtrap relay (`45.158.83.8`, redirects to the official `mailtrap.io`) authorized by the domain's own SPF/DKIM records, hence all checks passed
+- **Payload delivery:** a Russian-language lure paragraph (`Dear Вау! … бонус …`) spliced into an otherwise coherent English campaign template → `goo.su` shortener → `dreimbuko.buzz`
+- **Most likely compromise vector (hypothesis):** unauthorized use of an existing Mailtrap sending account configured for `mail.ifco.com.tr` (campaign `IFCO_Badge_Verification_EN` already present). Alternatives not excluded by the headers: leaked credentials, rogue insider/agency access, or compromise of a system that can trigger Mailtrap sends
+- **Why it works:** recipients (and mail filters) see `authentication: pass` and a real brand's template — the only red flags are the injected paragraph and the shortener
+- **Infrastructure signals:** ~1-month-old `.buzz` domain behind Cloudflare, a Russian-AS IP among contacted addresses (`82.202.170.126` / AS29182), REG.ru-registered shortener with a negative community score — consistent with purpose-built campaign infrastructure rather than a one-off
+
+---
+
+## 6. Conclusions and recommendations
+
+### What the analysis showed
+
+1. The phishing was **not** a header forgery: SPF, DKIM, and DMARC all passed because the message used a pre-existing, domain-authorized sending path (Mailtrap).
+2. The anomaly sits at the **sending-account level** — someone was able to send hostile content through infrastructure configured by the legitimate domain owner. Headers alone cannot prove *how* that access was obtained.
+3. The only reliable human-readable signals were **content-level**: a language-inconsistent injected paragraph and a raw URL shortener inside a polished brand template.
+4. The domain's DMARC policy is `p=none` (as reported by Google's `Authentication-Results`) — monitoring only, no enforcement.
+
+### How to stay safe
+
+- [ ] Never treat `SPF/DKIM/DMARC = pass` as proof an email is legitimate
+- [ ] Be suspicious of any language switch inside an otherwise coherent email
+- [ ] Do not click shortened URLs; resolve them first (urlscan.io)
+- [ ] Report the campaign to **abuse@mailtrap.io** (provided in `X-Report-Abuse-To`) and to the impersonated brand (IFCO)
+- [ ] Enable 2FA on your own accounts
+
+---
+
+## 7. Tools and services used
+
+| Service | Why I used it |
+|---------|---------------|
+| Gmail "Show original" | extracting raw headers + HTML source |
+| Manual header analysis | delivery-chain tracing, auth checks, hidden fields (`Feedback-ID`, `X-Mailer`) |
+| urlscan.io | visual page scan + safe redirect resolution of `goo.su` |
+| VirusTotal | domain/IP/URL reputation |
+| WHOIS / RDAP | domain registration data |
+| DNS lookup tool | verifying SPF/MX/NS records of the impersonated domain |
