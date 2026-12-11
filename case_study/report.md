@@ -165,6 +165,7 @@ Hop 3:  Gmail internal delivery (IPv6, SMTP id jb42csp63307mab)
 
 - Email addresses: `noreply@mail.ifco.com.tr`, `ndr-3d8bf310-f540-11f1-0000-f11143f705dc@mt86.mail.ifco.com.tr`, `fbl@smtp.mailtrap.live`, `abuse@mailtrap.io`
 - Identifiers visible in headers: campaign `IFCO_Badge_Verification_EN`, value `1020874` (Feedback-ID), label `u4193706817` (tracking host) — field semantics interpreted from Mailtrap formats, not confirmed against Mailtrap docs
+- HybridAnalysis URL-sample hashes: SHA-256 `71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af`, MD5 `92042d47960c3a443c3438121a73a371` (§4.7)
 - Attachment hashes: none (no attachment)
 
 ---
@@ -260,7 +261,7 @@ Facts from the urlscan.io scan:
 
 - **Domain age: 44 days** as of the scan (urlscan `domainAgeDays: 44`) — registered ~28 Oct 2026, one day after the TLS cert was issued (27 Oct 2026, issuer WE1). A short-lived domain, unlike the 5-year-old impersonated `ifco.com.tr`.
 - **Behind Cloudflare** (188.114.97.3 / 172.67.x / IPv6, AS13335, "Ascension Island" GeoIP) — origin IP hidden behind the proxy.
-- **Every public scan of the landing returned HTTP 403** with the Cloudflare challenge page (titles rotate by scanner locale: "Nur einen Moment…", "Just a moment…", "Un momento…", "רק רגע…", "Pieni hetki…") — the actual payload page has **never been captured** by any scanner.
+- **Every public scan of the landing returned HTTP 403** with the Cloudflare challenge page (titles rotate by scanner locale: "Nur einen Moment…", "Just a moment…", "Un momento…", "רק רגע…", "Pieni hetki…"). The one known detonation that *passed* the challenge (HybridAnalysis, §4.7) was then deflected with a **302 to google.com** — the payload page has never been captured, apparently by design (cloaking or campaign off-switch).
 - **The Russian-AS IP is the shortener's server, not the landing's** — `82.202.170.126` (AS29182, RU-JSCOT, JSC OT) is where `goo.su` resolved during the redirect chain; cross-referenced by the VT URL report, which associates `goo.su` with this IP. The landing itself sits behind Cloudflare. This matches the Russian-language lure and the REG.ru-registered shortener.
 - **`kw=1112SUR_INB_NEW_1`** — *looks like* a campaign/keyword tracking parameter (interpretation of the naming convention); suggests victims are tagged by traffic source. Pivot analysis of 21 scans shows a `DDMM`-date pattern across 11 short codes — see §4.6.
 - **Scan statistics:** `goo.su` scanned 394 times, `dreimbuko.buzz` **20 times**, and urlscan found **14 similar pages on different IPs/domains/ASNs** — a signal that similar pages exist at scale; whether they belong to the *same* campaign is unverified.
@@ -335,9 +336,39 @@ The pivot revealed that our link is **one of at least 11 different `goo.su` shor
 
 ---
 
+### 4.7 Sandbox detonation: HybridAnalysis
+
+**Service:** HybridAnalysis (CrowdStrike Falcon Sandbox) — [sample 71a00531…](https://www.hybrid-analysis.com/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af), URL analysis of `https://dreimbuko.buzz/`, first seen 11 Dec 2026 18:31 UTC
+
+```text
+Verdict:          Suspicious — 62/100 (Windows 10 64-bit detonation)
+AV:               0/6 malicious, 1 suspicious
+URL-sample hashes: SHA-256 71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af
+                   MD5     92042d47960c3a443c3438121a73a371
+Behavior tags:    new_domain, proximity
+Network:          dreimbuko.buzz → 104.21.81.12 (Cloudflare); domain also probed via ICMP
+```
+
+**The decisive sequence — even a full sandbox did not see the payload:**
+
+1. `GET /` → **403** (`Cf-Mitigated: challenge`)
+2. Cloudflare Turnstile runs → **sandbox solves it**, receives `cf_clearance` cookie (favicon then returns 200)
+3. `GET /?sw=1280&sh=673&mywar=&lang=en-US` (fingerprinting params: viewport, language) → **302 Found → `Location: https://google.com/`**
+
+**Interpretation:** the Cloudflare challenge is *not* the only barrier. After passing it, the origin itself **deflected the sandbox to google.com**. Two consistent explanations, not distinguishable from this single observation:
+
+- **Traffic cloaking** — the kit fingerprinted the visitor (viewport/lang heuristics, automated Chrome) and served a benign bounce to bots while showing the real payload to human victims
+- **Campaign off-switch** — the campaign was paused at that moment (18:32 UTC, ~10 h after our email) and all visitors were redirected away
+
+Either way this **explains the 21/21 failed captures**: scanners die at the challenge, and the one known detonation that passed it was bounced before seeing content. The payload page remains unknown by design.
+
+**Note on the MITRE mapping** (9 tactics / 15 techniques): most entries are generic browser behavior of the sandbox's own `chrome.exe` (mutexes, cookie access, Google API calls). The meaningful, campaign-specific signals are the network-side ones: recently registered domain (relevance 10/10), commonly-abused TLD, suspicious-domain verdict.
+
+---
+
 ## 5. Attack profile
 
-- **Goal:** *suspected* credential harvesting or traffic redirection — the injected link resolves to `dreimbuko.buzz` after a multi-hop redirect chain. The page itself was not captured (Cloudflare challenge), so the exact payload is **unconfirmed**
+- **Goal:** *suspected* credential harvesting or traffic redirection — the injected link resolves to `dreimbuko.buzz` after a multi-hop redirect chain. The payload page itself has never been captured: scanners die at the Cloudflare challenge, and the one sandbox that passed it was deflected with a 302 to google.com (§4.7) — consistent with **cloaking against automated visitors**. The exact payload remains **unconfirmed**
 - **Impersonating:** IFCO — Istanbul Fashion Connection (real brand: real domain per WHOIS, real logo loaded from `www.ifco.com.tr`)
 - **Delivery mechanism:** the message traveled a **pre-existing, legitimate sending path** — Mailtrap relay (`45.158.83.8`, redirects to the official `mailtrap.io`) authorized by the domain's own SPF/DKIM records, hence all checks passed
 - **Payload delivery:** a Russian-language lure paragraph (`Dear Вау! … бонус …`) spliced into an otherwise coherent English campaign template → `goo.su` shortener → `dreimbuko.buzz`. The original CTA button was left untouched and verified genuine (§4.5)
@@ -354,7 +385,8 @@ The pivot revealed that our link is **one of at least 11 different `goo.su` shor
 1. The phishing was **not** a header forgery: SPF, DKIM, and DMARC all passed because the message used a pre-existing, domain-authorized sending path (Mailtrap).
 2. The anomaly sits at the **sending-account level** — someone was able to send hostile content through infrastructure configured by the legitimate domain owner. Headers alone cannot prove *how* that access was obtained.
 3. The only reliable human-readable signals were **content-level**: a language-inconsistent injected paragraph and a raw URL shortener inside a polished brand template.
-4. The domain's DMARC policy is `p=none` (as reported by Google's `Authentication-Results`) — monitoring only, no enforcement.
+4. The landing actively evades analysis: Cloudflare challenge stops scanners, and a Falcon sandbox that solved the challenge was still deflected with a 302 to google.com — the payload is hidden from machines by design (§4.7).
+5. The domain's DMARC policy is `p=none` (as reported by Google's `Authentication-Results`) — monitoring only, no enforcement.
 
 ### How to stay safe
 
@@ -374,6 +406,7 @@ The pivot revealed that our link is **one of at least 11 different `goo.su` shor
 | Manual header analysis | delivery-chain tracing, auth checks, hidden fields (`Feedback-ID`, `X-Mailer`) |
 | urlscan.io | visual page scan + safe redirect resolution of `goo.su` |
 | urlscan search API | pivoting on `page.domain:dreimbuko.buzz` — related short URLs and campaign timeline |
+| HybridAnalysis | sandbox detonation of the landing URL — challenge solved, then deflected (§4.7) |
 | VirusTotal | domain/IP/URL reputation |
 | WHOIS / RDAP | domain registration data |
 | DNS lookup tool | verifying SPF/MX/NS records of the impersonated domain |
@@ -387,6 +420,7 @@ The pivot revealed that our link is **one of at least 11 different `goo.su` shor
 **Checked and exhausted in this report:**
 
 - urlscan: 21 public scans of the landing — all ended at the Cloudflare 403; redirect chain fully resolved
+- HybridAnalysis detonation: challenge solved, then **302 → google.com** — payload hidden from machines by design (cloaking / off-switch)
 - VirusTotal domain report: 0/92, NameSilo WHOIS history, passive DNS Cloudflare-only since birth — origin IP lead effectively closed
 - URLhaus: no records for either domain
 - AlienVault OTX: 0 pulses for the landing (too fresh), 50 for the shortener (long-term abuse history)
@@ -394,8 +428,7 @@ The pivot revealed that our link is **one of at least 11 different `goo.su` shor
 
 **Open leads (not yet completed):**
 
-1. **HybridAnalysis detonation reports** — two short codes were submitted to the HA sandbox (`zYbDd`, `QW53tC`); a free account may expose the detonated payload page that Cloudflare hides from everyone else
-2. **AbuseIPDB history for `82.202.170.126`** (`goo.su`'s server)
-3. **Abuse reports** — `abuse@mailtrap.io` (deferred) and the impersonated brand (IFCO)
+1. **AbuseIPDB history for `82.202.170.126`** (`goo.su`'s server)
+2. **Abuse reports** — `abuse@mailtrap.io` (deferred) and the impersonated brand (IFCO)
 
-**Diminishing returns:** capturing the live payload page (Cloudflare has blocked all 21 automated captures; a real browser with the right geo/UA *might* pass, but interacting with live phishing infrastructure directly is outside the safe methodology of this study).
+**Diminishing returns:** capturing the live payload page. Cloudflare stops scanners; the one sandbox that passed the challenge was deflected to google.com (§4.7). A real browser from a residential IP *might* receive the payload, but interacting with live phishing infrastructure to compare cloaking behavior is outside the safe methodology of this study.
