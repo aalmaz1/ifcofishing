@@ -13,7 +13,7 @@ A phishing email impersonating **IFCO (Istanbul Fashion Connection)** passed **S
 | Sending path | Legitimate (Mailtrap, AWS IP, redirects to official `mailtrap.io`) |
 | Impersonated domain | Genuine 5-year-old domain of İTKİB Fuarcılık A.Ş. |
 | Injected lure | `Dear Вау! … бонус …` + `https://goo.su/WJXe0` |
-| Shortener reputation | VirusTotal 6/92 (domain) and 9/93 (URL), community −76, REG.ru, SmokeLoader history; served from a Russian AS |
+| Shortener reputation | VirusTotal 6/92 (domain) and 9/93 (URL), community −76, REG.ru, SmokeLoader history (VT + URLhaus 2023); served from a Russian AS |
 | Final destination | `dreimbuko.buzz` — 44 days old, Cloudflare-proxied, payload never captured (403 challenge on all 21 scans) |
 | Campaign scale | at least **11 `goo.su` short codes** feed the same landing with date-stamped `kw=` tags; active since ≥16 Nov 2026 |
 | DMARC policy | `p=none` (monitoring only) |
