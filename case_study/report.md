@@ -374,6 +374,7 @@ The CTA chain runs through `goo.su` — a shortener the attacker does not own. P
 - **Shared across unrelated criminal campaigns:** other analysts' public scans from 11 Dec 2026 show the same shortener redirecting to Roblox credential-phishing lures (`www.roblox.com.mu`, `www.roblox.com.bi`) and `masixk.us.cc`
 - **Documented SmokeLoader drop channel:** [URLhaus lists four `goo.su` URLs](https://urlhaus.abuse.ch/browse.php?search=goo.su) from mid-2023, every one tagged `dropped-by-SmokeLoader` — the same malware family as our VirusTotal verdict (§4.3), independently corroborated years before this campaign
 - **Still active in community feeds:** a full scan of the [OpenPhish community feed](https://openphish.com/feed.txt) (11 Dec 2026) contains `https://goo.su/UB3dx` as active phishing; our exact `goo.su/WJXe0` is not listed ([URLhaus search for `dreimbuko.buzz`](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) is also empty)
+- **Documented in abuse reports:** [AbuseIPDB](https://www.abuseipdb.com/check/82.202.170.126) lists **8 reports from 5 reporters** against `82.202.170.126` since 25 Aug 2026. Five of the eight explicitly name `goo.su` (hostname `main.goo.su`, domain `webdc.ru`, ISP JSC Datacenter, Moscow — IPInfo): a French reporter logged *"advertised spam domain in mail body"* spam campaigns (Aug 2026, Proxmox Mail Gateway body analysis) — **the same TTP as our email** (a `goo.su` link inside a bulk message); others report malware hosting (`goo.su/Cv1Tb`, Oct 2026) and credential-phishing impersonation (Banco Davivienda, Sep 2026). The overall confidence score is only **9% ("Caution")** because the reports are aging and the activity trend is decaying — a low score here reflects report staleness, not safety
 - Our exact URL has never been scanned by anyone — [search for `page.url:"https://goo.su/WJXe0"` returns 0 results](https://urlscan.io/api/v1/search/?q=page.url%3A%22https%3A%2F%2Fgoo.su%2FWJXe0%22)
 
 **Conclusion:** the attacker rented space on a long-lived, shared abuse platform — which is why individual short codes leave little trace while the platform itself carries years of malware history.
@@ -431,6 +432,7 @@ The CTA chain runs through `goo.su` — a shortener the attacker does not own. P
 | [URLhaus (HTML browse)](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) | API was down; HTML search: [`dreimbuko.buzz`](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) = 0 URLs, [`goo.su`](https://urlhaus.abuse.ch/browse.php?search=goo.su) = 4 URLs all tagged `dropped-by-SmokeLoader` (2023) |
 | [OpenPhish community feed](https://openphish.com/feed.txt) | full active-phishing feed scan (11 Dec 2026) — landing absent, `goo.su/UB3dx` present |
 | [MalwareBazaar](https://bazaar.abuse.ch/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af/) | hash lookup of the HybridAnalysis URL-sample — no records |
+| [AbuseIPDB](https://www.abuseipdb.com/check/82.202.170.126) | abuse history of `82.202.170.126` — 8 reports / 5 reporters since Aug 2026, all tied to `goo.su`; confidence 9% "Caution" (decaying) |
 
 ---
 
@@ -445,11 +447,11 @@ The CTA chain runs through `goo.su` — a shortener the attacker does not own. P
 - AlienVault OTX: 0 pulses for the [landing](https://otx.alienvault.com/api/v1/indicators/domain/dreimbuko.buzz/general) (too fresh), 50 for the [shortener](https://otx.alienvault.com/api/v1/indicators/domain/goo.su/general) (long-term abuse history), 0 for [`82.202.170.126`](https://otx.alienvault.com/api/v1/indicators/IPv4/82.202.170.126/general)
 - [OpenPhish community feed](https://openphish.com/feed.txt) (full scan): landing not listed; `goo.su/UB3dx` active — the shortener keeps serving other campaigns
 - [MalwareBazaar](https://bazaar.abuse.ch/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af/): no records for the HybridAnalysis URL-sample hash
+- [AbuseIPDB](https://www.abuseipdb.com/check/82.202.170.126): 8 reports from 5 reporters since 25 Aug 2026, five explicitly naming `goo.su` (spam-in-mail-body campaigns, malware hosting, phishing); confidence 9% "Caution" — report staleness, not safety
 - WHOIS/DNS of the impersonated domain, button-route verification ([scan](https://urlscan.io/result/01a26645-7678-7429-9326-290de3f13e64/)), VT domain + URL reports
 
 **Open leads (not yet completed):**
 
-1. **AbuseIPDB history for `82.202.170.126`** (`goo.su`'s server)
-2. **Abuse reports** — `abuse@mailtrap.io` (deferred) and the impersonated brand (IFCO)
+1. **Abuse reports** — `abuse@mailtrap.io` (deferred) and the impersonated brand (IFCO)
 
 **Diminishing returns:** capturing the live payload page. Cloudflare stops scanners; the one sandbox that passed the challenge was deflected to google.com (§4.7). A real browser from a residential IP *might* receive the payload, but interacting with live phishing infrastructure to compare cloaking behavior is outside the safe methodology of this study.
