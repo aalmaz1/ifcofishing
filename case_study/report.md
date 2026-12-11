@@ -136,8 +136,9 @@ Hop 3:  Gmail internal delivery (IPv6, SMTP id jb42csp63307mab)
 | `mail.ifco.com.tr` | claimed sending domain (DKIM-aligned) | From / Message-ID |
 | `mt86.mail.ifco.com.tr` | Mailtrap sending host (envelope sender) | Return-Path |
 | `ifco.com.tr` / `www.ifco.com.tr` | impersonated real brand domain; button + logo URLs | From / HTML body |
-| `mailtrap.live` | relay infrastructure (legitimate SaaS) | Received |
-| `mailtrapsend.com` | DKIM domain + open-tracking host | DKIM / pixel |
+| `mailtrap.live` (`smtp-83-8.mailtrap.live`, `smtp.mailtrap.live`) | relay infrastructure (legitimate SaaS) | Received / SPF / CFBL |
+| `mailtrapsend.com` (`u4193706817.mailtrapsend.com`) | DKIM domain + open-tracking host | DKIM / pixel |
+| `mailtrap.io` | Mailtrap platform domain — Feedback-ID provider field, abuse-report address, §4.3 scan target | Feedback-ID / X-Report-Abuse-To |
 | `goo.su` | URL shortener — **hostile injected link** | HTML body |
 | **`dreimbuko.buzz`** | **final destination of the injected link** (behind Cloudflare; page content not captured — only the challenge interstitial) | urlscan.io redirect chain |
 
@@ -275,6 +276,8 @@ Facts from the urlscan.io scan:
 - No forms in the DOM, no redirect off-domain, nothing malicious in the response
 
 **Conclusion:** the attacker kept the original legitimate CTA intact and injected only the hostile paragraph above it. The email is therefore a *modified legitimate campaign*, not a fully forged one — consistent with the `Feedback-ID` evidence in §2.3.
+
+**Third-party resources contacted by the page** (reviewed, all legitimate — not IOCs): Yandex Metrica (`mc.yandex.ru` / `.com` / `.com.tr`), Brevo/Sendinblue (`sibautomation.com`, `in-automate.brevo.com`), Google stack (Tag Manager, Analytics, DoubleClick, Fonts), jsDelivr, jQuery CDN, Cloudflare Insights, and the site's web agency `webfactory.com.tr`.
 
 ---
 
