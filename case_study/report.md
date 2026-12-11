@@ -238,13 +238,13 @@ TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
 
 | Service | Result | Screenshot |
 |---------|--------|------------|
-| VirusTotal — `goo.su` (domain) | **6/92** engines flagged: Bkav, DNS8, Viettel TI = *Malicious*; Gridinsoft, SafeToOpen, Xcitium = *Phishing*. Community score **−76**, top-10K domain, registrar REG.ru. Last analysis: 11 Dec 2026 | ![VT](../screenshots/virustotal.png) |
+| [VirusTotal — `goo.su` (domain)](https://www.virustotal.com/gui/domain/goo.su) | **6/92** engines flagged: Bkav, DNS8, Viettel TI = *Malicious*; Gridinsoft, SafeToOpen, Xcitium = *Phishing*. Community score **−76**, top-10K domain, registrar REG.ru. Last analysis: 11 Dec 2026 | ![VT](../screenshots/virustotal.png) |
 | VirusTotal — URL report for `goo.su/WJXe0` | **9/93** engines: BitDefender, G-Data, LevelBlue, Lionic, SafeToOpen, Xcitium, Gridinsoft = *Phishing*; Bkav, Viettel TI = *Malicious*; Abusix = Clean. Analyzed 11 Dec 2026 18:11 UTC; final URL `dreimbuko.buzz` answered **200** at analysis time; tags `blocked-waf`, `external-resources`; associated IP `82.202.170.126` | ![VT URL](../screenshots/virustotal_url.png) |
-| VirusTotal crowdsourced context | **HIGH** — "Activity related to SMOKELOADER (source: Cluster25, 3 years ago): this domain is used by SMOKELOADER" | ![VT](../screenshots/virustotal.png) |
-| urlscan.io — `goo.su/WJXe0` (resolved **without clicking**) | **Redirect chain resolved:** `http://goo.su/WJXe0` → 307 → https → 307 → 301 → **`https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** → 307. Scanned 11 Dec 2026 from DE | ![urlscan](../screenshots/urlscan.png) |
+| [VirusTotal crowdsourced context](https://www.virustotal.com/gui/domain/goo.su) | **HIGH** — "Activity related to SMOKELOADER (source: Cluster25, 3 years ago): this domain is used by SMOKELOADER" | ![VT](../screenshots/virustotal.png) |
+| [urlscan.io — `goo.su/WJXe0`](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/) (resolved **without clicking**) | **Redirect chain resolved:** `http://goo.su/WJXe0` → 307 → https → 307 → 301 → **`https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** → 307. Scanned 11 Dec 2026 from DE | ![urlscan](../screenshots/urlscan.png) |
 | urlscan.io — `45.158.83.8` (sending IP) | **Clean / legitimate:** `http://45.158.83.8/` → 307 → 302 → **`https://mailtrap.io/contact-details/`**. IP is `AS14618 AMAZON-AES` (AWS); `mailtrap.io` is a 13-year-old domain owned by **Railsware Products LLC** (US). No malicious classification | ![IP scan](../screenshots/ip_45_158_83_8.png) |
 | DNS lookup — `ifco.com.tr` | **Legitimate stack confirmed:** SPF includes `smtp.mailtrap.live`; MX → Google Workspace; NS → Cloudflare (see §4.2) | ![DNS](../screenshots/dns.png) |
-| VirusTotal — `dreimbuko.buzz` (domain) | **0/92 clean** — no reputation yet (fresh domain). Registrar **NameSilo, LLC**; passive DNS shows **only Cloudflare IPs since birth** (2026-10-27); 1 subdomain (apex only); 1 SSL cert (first seen 2026-10-27). Details quoted in §4.4 | (VT Details tab — quoted in §4.4) |
+| [VirusTotal — `dreimbuko.buzz` (domain)](https://www.virustotal.com/gui/domain/dreimbuko.buzz) | **0/92 clean** — no reputation yet (fresh domain). Registrar **NameSilo, LLC**; passive DNS shows **only Cloudflare IPs since birth** (2026-10-27); 1 subdomain (apex only); 1 SSL cert (first seen 2026-10-27). Details quoted in §4.4 | (VT Details tab — quoted in §4.4) |
 
 **Reading the VirusTotal result:**
 
@@ -264,7 +264,7 @@ Facts from the urlscan.io scan:
 - **Every public scan of the landing returned HTTP 403** with the Cloudflare challenge page (titles rotate by scanner locale: "Nur einen Moment…", "Just a moment…", "Un momento…", "רק רגע…", "Pieni hetki…"). The one known detonation that *passed* the challenge (HybridAnalysis, §4.7) was then deflected with a **302 to google.com** — the payload page has never been captured, apparently by design (cloaking or campaign off-switch).
 - **The Russian-AS IP is the shortener's server, not the landing's** — `82.202.170.126` (AS29182, RU-JSCOT, JSC OT) is where `goo.su` resolved during the redirect chain; cross-referenced by the VT URL report, which associates `goo.su` with this IP. The landing itself sits behind Cloudflare. This matches the Russian-language lure and the REG.ru-registered shortener.
 - **`kw=1112SUR_INB_NEW_1`** — *looks like* a campaign/keyword tracking parameter (interpretation of the naming convention); suggests victims are tagged by traffic source. Pivot analysis of 21 scans shows a `DDMM`-date pattern across 11 short codes — see §4.6.
-- **Scan statistics:** `goo.su` scanned 394 times, `dreimbuko.buzz` **20 times**, and urlscan found **14 similar pages on different IPs/domains/ASNs** — a signal that similar pages exist at scale; whether they belong to the *same* campaign is unverified.
+- **Scan statistics:** `goo.su` scanned 394 times, `dreimbuko.buzz` **22 times** ([live counter](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/)), and urlscan found **14 similar pages on different IPs/domains/ASNs** — a signal that similar pages exist at scale; whether they belong to the *same* campaign is unverified.
 - Neither urlscan nor Google Safe Browsing had classified the domain at scan time (fresh domain — reputation may not have caught up yet).
 
 **Registration & passive DNS (VirusTotal domain report):**
@@ -306,7 +306,7 @@ Subdomains:        1 (apex only)
 
 ### 4.6 Campaign pivot: related short URLs (urlscan search)
 
-**Query:** `page.domain:dreimbuko.buzz` via the urlscan search API — **21 public scans in 30 days** (`has_more: false`; scans older than 30 days are outside the search window).
+**Query:** [`page.domain:dreimbuko.buzz`](https://urlscan.io/api/v1/search/?q=page.domain:dreimbuko.buzz) via the urlscan search API ([human-readable search](https://urlscan.io/search/#page.domain:dreimbuko.buzz)) — **21 public scans in 30 days** (`has_more: false`; scans older than 30 days are outside the search window).
 
 The pivot revealed that our link is **one of at least 11 different `goo.su` short codes** resolving to the same landing, each carrying a different `kw=` tag:
 
@@ -368,13 +368,13 @@ Either way this **explains the 21/21 failed captures**: scanners die at the chal
 
 ### 4.8 Shortener infrastructure profile (`goo.su`)
 
-The CTA chain runs through `goo.su` — a shortener the attacker does not own. Pivoting on `page.domain:goo.su` in the urlscan search API, plus abuse.ch databases and the OpenPhish feed, gives it a clear profile:
+The CTA chain runs through `goo.su` — a shortener the attacker does not own. Pivoting on [`page.domain:goo.su`](https://urlscan.io/api/v1/search/?q=page.domain:goo.su) in the urlscan search API, plus abuse.ch databases and the OpenPhish feed, gives it a clear profile:
 
 - **Established commercial service, not attacker infrastructure:** ~9.5 years old (3,473 days per urlscan), protected by **DDoS-Guard** (not Cloudflare), PTR `main.goo.su`, AS29182, GlobalSign AlphaSSL certificate
 - **Shared across unrelated criminal campaigns:** other analysts' public scans from 11 Dec 2026 show the same shortener redirecting to Roblox credential-phishing lures (`www.roblox.com.mu`, `www.roblox.com.bi`) and `masixk.us.cc`
-- **Documented SmokeLoader drop channel:** URLhaus lists four `goo.su` URLs from mid-2023, every one tagged `dropped-by-SmokeLoader` — the same malware family as our VirusTotal verdict (§4.3), independently corroborated years before this campaign
-- **Still active in community feeds:** a full scan of the OpenPhish community feed (11 Dec 2026) contains `https://goo.su/UB3dx` as active phishing; our exact `goo.su/WJXe0` is not listed
-- Our exact URL (`page.url:"https://goo.su/WJXe0"`) has never been scanned by anyone (0 results)
+- **Documented SmokeLoader drop channel:** [URLhaus lists four `goo.su` URLs](https://urlhaus.abuse.ch/browse.php?search=goo.su) from mid-2023, every one tagged `dropped-by-SmokeLoader` — the same malware family as our VirusTotal verdict (§4.3), independently corroborated years before this campaign
+- **Still active in community feeds:** a full scan of the [OpenPhish community feed](https://openphish.com/feed.txt) (11 Dec 2026) contains `https://goo.su/UB3dx` as active phishing; our exact `goo.su/WJXe0` is not listed ([URLhaus search for `dreimbuko.buzz`](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) is also empty)
+- Our exact URL has never been scanned by anyone — [search for `page.url:"https://goo.su/WJXe0"` returns 0 results](https://urlscan.io/api/v1/search/?q=page.url%3A%22https%3A%2F%2Fgoo.su%2FWJXe0%22)
 
 **Conclusion:** the attacker rented space on a long-lived, shared abuse platform — which is why individual short codes leave little trace while the platform itself carries years of malware history.
 
@@ -415,20 +415,22 @@ The CTA chain runs through `goo.su` — a shortener the attacker does not own. P
 
 ## 7. Tools and services used
 
+*Every external check below links directly to its live result page or query, so each claim in this report can be reproduced independently.*
+
 | Service | Why I used it |
 |---------|---------------|
 | Gmail "Show original" | extracting raw headers + HTML source |
 | Manual header analysis | delivery-chain tracing, auth checks, hidden fields (`Feedback-ID`, `X-Mailer`) |
-| urlscan.io | visual page scan + safe redirect resolution of `goo.su` |
-| urlscan search API | pivots on `page.domain:dreimbuko.buzz` (campaign timeline, 21 scans) and `page.domain:goo.su` (shortener profile: DDoS-Guard, ~9.5-year domain, other lures — §4.8) |
-| HybridAnalysis | sandbox detonation of the landing URL — challenge solved, then deflected (§4.7) |
-| VirusTotal | domain/IP/URL reputation |
-| WHOIS / RDAP | domain registration data |
+| [urlscan.io](https://urlscan.io/) | visual page scan + safe redirect resolution of `goo.su` ([our scan](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/), [button scan](https://urlscan.io/result/01a26645-7678-7429-9326-290de3f13e64/)) |
+| urlscan search API | pivots on [`page.domain:dreimbuko.buzz`](https://urlscan.io/api/v1/search/?q=page.domain:dreimbuko.buzz) (campaign timeline, 21 scans) and [`page.domain:goo.su`](https://urlscan.io/api/v1/search/?q=page.domain:goo.su) (shortener profile: DDoS-Guard, ~9.5-year domain, other lures — §4.8) |
+| [HybridAnalysis](https://www.hybrid-analysis.com/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af) | sandbox detonation of the landing URL — challenge solved, then deflected (§4.7) |
+| VirusTotal | [domain `goo.su`](https://www.virustotal.com/gui/domain/goo.su) (6/92), [domain `dreimbuko.buzz`](https://www.virustotal.com/gui/domain/dreimbuko.buzz) (0/92), URL report — see §4.3 |
+| WHOIS / RDAP | domain registration data (`.tr` registry whois; NameSilo WHOIS history via VT) |
 | DNS lookup tool | verifying SPF/MX/NS records of the impersonated domain |
-| AlienVault OTX API | pulse counts: `dreimbuko.buzz` = 0, `goo.su` = 50 (known-abused shortener), `82.202.170.126` = 0 (RU, AS29182) |
-| URLhaus (HTML browse) | API was down; HTML search: `dreimbuko.buzz` = 0 URLs, `goo.su` = 4 URLs all tagged `dropped-by-SmokeLoader` (2023) |
-| OpenPhish community feed | full active-phishing feed scan (11 Dec 2026) — landing absent, `goo.su/UB3dx` present |
-| MalwareBazaar | hash lookup of the HybridAnalysis URL-sample — no records |
+| AlienVault OTX API | pulse counts: [`dreimbuko.buzz`](https://otx.alienvault.com/api/v1/indicators/domain/dreimbuko.buzz/general) = 0, [`goo.su`](https://otx.alienvault.com/api/v1/indicators/domain/goo.su/general) = 50 (known-abused shortener), [`82.202.170.126`](https://otx.alienvault.com/api/v1/indicators/IPv4/82.202.170.126/general) = 0 (RU, AS29182) |
+| [URLhaus (HTML browse)](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) | API was down; HTML search: [`dreimbuko.buzz`](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) = 0 URLs, [`goo.su`](https://urlhaus.abuse.ch/browse.php?search=goo.su) = 4 URLs all tagged `dropped-by-SmokeLoader` (2023) |
+| [OpenPhish community feed](https://openphish.com/feed.txt) | full active-phishing feed scan (11 Dec 2026) — landing absent, `goo.su/UB3dx` present |
+| [MalwareBazaar](https://bazaar.abuse.ch/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af/) | hash lookup of the HybridAnalysis URL-sample — no records |
 
 ---
 
@@ -436,14 +438,14 @@ The CTA chain runs through `goo.su` — a shortener the attacker does not own. P
 
 **Checked and exhausted in this report:**
 
-- urlscan: 21 public scans of the landing — all ended at the Cloudflare 403; redirect chain fully resolved; `page.domain:goo.su` pivot profiled the shortener (§4.8)
-- HybridAnalysis detonation: challenge solved, then **302 → google.com** — payload hidden from machines by design (cloaking / off-switch)
-- VirusTotal domain report: 0/92, NameSilo WHOIS history, passive DNS Cloudflare-only since birth — origin IP lead effectively closed
-- URLhaus (HTML browse): no URLs for `dreimbuko.buzz`; `goo.su` has 4 historical entries, all tagged `dropped-by-SmokeLoader` (2023)
-- AlienVault OTX: 0 pulses for the landing (too fresh), 50 for the shortener (long-term abuse history), 0 for `82.202.170.126`
-- OpenPhish community feed (full scan): landing not listed; `goo.su/UB3dx` active — the shortener keeps serving other campaigns
-- MalwareBazaar: no records for the HybridAnalysis URL-sample hash
-- WHOIS/DNS of the impersonated domain, button-route verification, VT domain + URL reports
+- urlscan: [21 public scans of the landing](https://urlscan.io/api/v1/search/?q=page.domain:dreimbuko.buzz) — all ended at the Cloudflare 403; redirect chain fully resolved; [`page.domain:goo.su` pivot](https://urlscan.io/api/v1/search/?q=page.domain:goo.su) profiled the shortener (§4.8)
+- [HybridAnalysis detonation](https://www.hybrid-analysis.com/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af): challenge solved, then **302 → google.com** — payload hidden from machines by design (cloaking / off-switch)
+- VirusTotal domain report: [0/92](https://www.virustotal.com/gui/domain/dreimbuko.buzz), NameSilo WHOIS history, passive DNS Cloudflare-only since birth — origin IP lead effectively closed
+- URLhaus (HTML browse): no URLs for [`dreimbuko.buzz`](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz); [`goo.su`](https://urlhaus.abuse.ch/browse.php?search=goo.su) has 4 historical entries, all tagged `dropped-by-SmokeLoader` (2023)
+- AlienVault OTX: 0 pulses for the [landing](https://otx.alienvault.com/api/v1/indicators/domain/dreimbuko.buzz/general) (too fresh), 50 for the [shortener](https://otx.alienvault.com/api/v1/indicators/domain/goo.su/general) (long-term abuse history), 0 for [`82.202.170.126`](https://otx.alienvault.com/api/v1/indicators/IPv4/82.202.170.126/general)
+- [OpenPhish community feed](https://openphish.com/feed.txt) (full scan): landing not listed; `goo.su/UB3dx` active — the shortener keeps serving other campaigns
+- [MalwareBazaar](https://bazaar.abuse.ch/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af/): no records for the HybridAnalysis URL-sample hash
+- WHOIS/DNS of the impersonated domain, button-route verification ([scan](https://urlscan.io/result/01a26645-7678-7429-9326-290de3f13e64/)), VT domain + URL reports
 
 **Open leads (not yet completed):**
 
