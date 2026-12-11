@@ -243,6 +243,7 @@ TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
 | urlscan.io — `goo.su/WJXe0` (resolved **without clicking**) | **Redirect chain resolved:** `http://goo.su/WJXe0` → 307 → https → 307 → 301 → **`https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** → 307. Scanned 11 Dec 2026 from DE | ![urlscan](../screenshots/urlscan.png) |
 | urlscan.io — `45.158.83.8` (sending IP) | **Clean / legitimate:** `http://45.158.83.8/` → 307 → 302 → **`https://mailtrap.io/contact-details/`**. IP is `AS14618 AMAZON-AES` (AWS); `mailtrap.io` is a 13-year-old domain owned by **Railsware Products LLC** (US). No malicious classification | ![IP scan](../screenshots/ip_45_158_83_8.png) |
 | DNS lookup — `ifco.com.tr` | **Legitimate stack confirmed:** SPF includes `smtp.mailtrap.live`; MX → Google Workspace; NS → Cloudflare (see §4.2) | ![DNS](../screenshots/dns.png) |
+| VirusTotal — `dreimbuko.buzz` (domain) | **0/92 clean** — no reputation yet (fresh domain). Registrar **NameSilo, LLC**; passive DNS shows **only Cloudflare IPs since birth** (2026-10-27); 1 subdomain (apex only); 1 SSL cert (first seen 2026-10-27). Details quoted in §4.4 | (VT Details tab — quoted in §4.4) |
 
 **Reading the VirusTotal result:**
 
@@ -264,6 +265,26 @@ Facts from the urlscan.io scan:
 - **`kw=1112SUR_INB_NEW_1`** — *looks like* a campaign/keyword tracking parameter (interpretation of the naming convention); suggests victims are tagged by traffic source. Pivot analysis of 21 scans shows a `DDMM`-date pattern across 11 short codes — see §4.6.
 - **Scan statistics:** `goo.su` scanned 394 times, `dreimbuko.buzz` **20 times**, and urlscan found **14 similar pages on different IPs/domains/ASNs** — a signal that similar pages exist at scale; whether they belong to the *same* campaign is unverified.
 - Neither urlscan nor Google Safe Browsing had classified the domain at scan time (fresh domain — reputation may not have caught up yet).
+
+**Registration & passive DNS (VirusTotal domain report):**
+
+```text
+Detections:        0/92 — no vendor flagged the domain (last analysis ~11 Dec 2026)
+Registrar:         NameSilo, LLC
+WHOIS snapshots:   2026-10-27 / 11-03 / 11-15 — registrant handle 3432650ec337c945 stable;
+                   2026-11-21 — data withheld
+Passive DNS (2):   2026-10-27 → 172.67.155.230, 104.21.81.12 (both CLOUDFLARENET)
+SSL:               1 certificate, first seen 2026-10-27,
+                   thumbprint ab89c239cae46ea348e05e81fdbe6b10b2e40865
+Subdomains:        1 (apex only)
+```
+
+**Observations:**
+
+- **Born ready-made:** registration, TLS cert issuance, and first passive-DNS sighting all land on **27 October 2026** — the domain went live already behind Cloudflare.
+- **Origin IP never observed** — passive DNS contains only Cloudflare addresses from day one; there is no pre-proxy history in VT's data.
+- **0/92 detections** — the reputation pipeline has not caught up with a 44-day-old domain (same pattern as `goo.su` scoring only 6/92).
+- **Stable registrant handle** across three WHOIS snapshots — the registration was not being rotated or re-registered during the campaign window.
 
 ![Landing page](../screenshots/urlscan.png)
 
@@ -322,7 +343,7 @@ The pivot revealed that our link is **one of at least 11 different `goo.su` shor
 - **Payload delivery:** a Russian-language lure paragraph (`Dear Вау! … бонус …`) spliced into an otherwise coherent English campaign template → `goo.su` shortener → `dreimbuko.buzz`. The original CTA button was left untouched and verified genuine (§4.5)
 - **Most likely compromise vector (hypothesis):** unauthorized use of an existing Mailtrap sending account configured for `mail.ifco.com.tr` (campaign `IFCO_Badge_Verification_EN` already present). Alternatives not excluded by the headers: leaked credentials, rogue insider/agency access, or compromise of a system that can trigger Mailtrap sends
 - **Why it works:** recipients (and mail filters) see `authentication: pass` and a real brand's template — the only red flags are the injected paragraph and the shortener
-- **Infrastructure signals:** 44-day-old `.buzz` domain behind Cloudflare; the shortener `goo.su` is served from a Russian AS (`82.202.170.126` / AS29182) and registered at REG.ru with a negative community score; **at least 11 short codes** feed the same landing with date-stamped `kw=` tags (§4.6) — purpose-built, multi-day campaign infrastructure rather than a one-off, already partially tracked by sandboxes (HybridAnalysis)
+- **Infrastructure signals:** `.buzz` domain registered at **NameSilo on 27 Oct 2026** and live behind Cloudflare from day one (origin never observed in passive DNS); the shortener `goo.su` is served from a Russian AS (`82.202.170.126` / AS29182) and registered at REG.ru with a negative community score; **at least 11 short codes** feed the same landing with date-stamped `kw=` tags (§4.6) — purpose-built, multi-day campaign infrastructure rather than a one-off, already partially tracked by sandboxes (HybridAnalysis)
 
 ---
 
@@ -366,16 +387,15 @@ The pivot revealed that our link is **one of at least 11 different `goo.su` shor
 **Checked and exhausted in this report:**
 
 - urlscan: 21 public scans of the landing — all ended at the Cloudflare 403; redirect chain fully resolved
+- VirusTotal domain report: 0/92, NameSilo WHOIS history, passive DNS Cloudflare-only since birth — origin IP lead effectively closed
 - URLhaus: no records for either domain
 - AlienVault OTX: 0 pulses for the landing (too fresh), 50 for the shortener (long-term abuse history)
 - WHOIS/DNS of the impersonated domain, button-route verification, VT domain + URL reports
 
 **Open leads (not yet completed):**
 
-1. **VirusTotal domain report for `dreimbuko.buzz`** — Relations tab (communicating URLs/files, historical resolutions) still unchecked
-2. **HybridAnalysis detonation reports** — two short codes were submitted to the HA sandbox (`zYbDd`, `QW53tC`); a free account may expose the detonated payload page that Cloudflare hides from everyone else
-3. **AbuseIPDB history for `82.202.170.126`** (`goo.su`'s server)
-4. **Historical DNS for `dreimbuko.buzz`** (SecurityTrails/PassiveTotal) — origin IP before Cloudflare proxying, if any
-5. **Abuse reports** — `abuse@mailtrap.io` (deferred) and the impersonated brand (IFCO)
+1. **HybridAnalysis detonation reports** — two short codes were submitted to the HA sandbox (`zYbDd`, `QW53tC`); a free account may expose the detonated payload page that Cloudflare hides from everyone else
+2. **AbuseIPDB history for `82.202.170.126`** (`goo.su`'s server)
+3. **Abuse reports** — `abuse@mailtrap.io` (deferred) and the impersonated brand (IFCO)
 
 **Diminishing returns:** capturing the live payload page (Cloudflare has blocked all 21 automated captures; a real browser with the right geo/UA *might* pass, but interacting with live phishing infrastructure directly is outside the safe methodology of this study).
