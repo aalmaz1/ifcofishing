@@ -356,3 +356,26 @@ The pivot revealed that our link is **one of at least 11 different `goo.su` shor
 | VirusTotal | domain/IP/URL reputation |
 | WHOIS / RDAP | domain registration data |
 | DNS lookup tool | verifying SPF/MX/NS records of the impersonated domain |
+| AlienVault OTX API | pulse counts: `dreimbuko.buzz` = 0, `goo.su` = 50 (known-abused shortener) |
+| URLhaus API | checked for `dreimbuko.buzz` / `goo.su` — no records |
+
+---
+
+## 8. Open leads & further research
+
+**Checked and exhausted in this report:**
+
+- urlscan: 21 public scans of the landing — all ended at the Cloudflare 403; redirect chain fully resolved
+- URLhaus: no records for either domain
+- AlienVault OTX: 0 pulses for the landing (too fresh), 50 for the shortener (long-term abuse history)
+- WHOIS/DNS of the impersonated domain, button-route verification, VT domain + URL reports
+
+**Open leads (not yet completed):**
+
+1. **VirusTotal domain report for `dreimbuko.buzz`** — Relations tab (communicating URLs/files, historical resolutions) still unchecked
+2. **HybridAnalysis detonation reports** — two short codes were submitted to the HA sandbox (`zYbDd`, `QW53tC`); a free account may expose the detonated payload page that Cloudflare hides from everyone else
+3. **AbuseIPDB history for `82.202.170.126`** (`goo.su`'s server)
+4. **Historical DNS for `dreimbuko.buzz`** (SecurityTrails/PassiveTotal) — origin IP before Cloudflare proxying, if any
+5. **Abuse reports** — `abuse@mailtrap.io` (deferred) and the impersonated brand (IFCO)
+
+**Diminishing returns:** capturing the live payload page (Cloudflare has blocked all 21 automated captures; a real browser with the right geo/UA *might* pass, but interacting with live phishing infrastructure directly is outside the safe methodology of this study).
