@@ -4,7 +4,7 @@
 > **Mail provider:** Gmail
 > **Attack type:** credential harvesting (suspected) — phishing delivered over **legitimate** transactional-email infrastructure
 > **Severity:** medium–high — hostile content delivered through fully authenticated legitimate infrastructure; final redirect target identified (`dreimbuko.buzz`), payload page itself not captured (Cloudflare challenge)
-> **Evidence:** [ifco-email-print.pdf](../evidence/ifco-email-print.pdf)
+> **Evidence:** [ifco-email-print.pdf](evidence/ifco-email-print.pdf)
 
 ---
 
@@ -48,7 +48,7 @@ The broken bilingual sentence is the giveaway. A real organizer would never ship
 
 *Gmail view: remote images blocked by default (the IFCO logo doesn't even load), Gmail's own language-detection banner, and the bilingual splice clearly visible mid-template.*
 
-![Email screenshot](../screenshots/email_body.png)
+![Email screenshot](screenshots/email_body.png)
 
 ---
 
@@ -226,7 +226,7 @@ TXT    brevo-code:699de91d876744f4b52b33ba85f796…
 TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
 ```
 
-![DNS](../screenshots/dns.png)
+![DNS](screenshots/dns.png)
 
 **Observations:**
 
@@ -238,12 +238,12 @@ TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
 
 | Service | Result | Screenshot |
 |---------|--------|------------|
-| [VirusTotal — `goo.su` (domain)](https://www.virustotal.com/gui/domain/goo.su) | **6/92** engines flagged: Bkav, DNS8, Viettel TI = *Malicious*; Gridinsoft, SafeToOpen, Xcitium = *Phishing*. Community score **−76**, top-10K domain, registrar REG.ru. Last analysis: 11 Dec 2026 | ![VT](../screenshots/virustotal.png) |
-| VirusTotal — URL report for `goo.su/WJXe0` | **9/93** engines: BitDefender, G-Data, LevelBlue, Lionic, SafeToOpen, Xcitium, Gridinsoft = *Phishing*; Bkav, Viettel TI = *Malicious*; Abusix = Clean. Analyzed 11 Dec 2026 18:11 UTC; final URL `dreimbuko.buzz` answered **200** at analysis time; tags `blocked-waf`, `external-resources`; associated IP `82.202.170.126` | ![VT URL](../screenshots/virustotal_url.png) |
-| [VirusTotal crowdsourced context](https://www.virustotal.com/gui/domain/goo.su) | **HIGH** — "Activity related to SMOKELOADER (source: Cluster25, 3 years ago): this domain is used by SMOKELOADER" | ![VT](../screenshots/virustotal.png) |
-| [urlscan.io — `goo.su/WJXe0`](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/) (resolved **without clicking**) | **Redirect chain resolved:** `http://goo.su/WJXe0` → 307 → https → 307 → 301 → **`https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** → 307. Scanned 11 Dec 2026 from DE | ![urlscan](../screenshots/urlscan.png) |
-| urlscan.io — `45.158.83.8` (sending IP) | **Clean / legitimate:** `http://45.158.83.8/` → 307 → 302 → **`https://mailtrap.io/contact-details/`**. IP is `AS14618 AMAZON-AES` (AWS); `mailtrap.io` is a 13-year-old domain owned by **Railsware Products LLC** (US). No malicious classification | ![IP scan](../screenshots/ip_45_158_83_8.png) |
-| DNS lookup — `ifco.com.tr` | **Legitimate stack confirmed:** SPF includes `smtp.mailtrap.live`; MX → Google Workspace; NS → Cloudflare (see §4.2) | ![DNS](../screenshots/dns.png) |
+| [VirusTotal — `goo.su` (domain)](https://www.virustotal.com/gui/domain/goo.su) | **6/92** engines flagged: Bkav, DNS8, Viettel TI = *Malicious*; Gridinsoft, SafeToOpen, Xcitium = *Phishing*. Community score **−76**, top-10K domain, registrar REG.ru. Last analysis: 11 Dec 2026 | ![VT](screenshots/virustotal.png) |
+| VirusTotal — URL report for `goo.su/WJXe0` | **9/93** engines: BitDefender, G-Data, LevelBlue, Lionic, SafeToOpen, Xcitium, Gridinsoft = *Phishing*; Bkav, Viettel TI = *Malicious*; Abusix = Clean. Analyzed 11 Dec 2026 18:11 UTC; final URL `dreimbuko.buzz` answered **200** at analysis time; tags `blocked-waf`, `external-resources`; associated IP `82.202.170.126` | ![VT URL](screenshots/virustotal_url.png) |
+| [VirusTotal crowdsourced context](https://www.virustotal.com/gui/domain/goo.su) | **HIGH** — "Activity related to SMOKELOADER (source: Cluster25, 3 years ago): this domain is used by SMOKELOADER" | ![VT](screenshots/virustotal.png) |
+| [urlscan.io — `goo.su/WJXe0`](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/) (resolved **without clicking**) | **Redirect chain resolved:** `http://goo.su/WJXe0` → 307 → https → 307 → 301 → **`https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** → 307. Scanned 11 Dec 2026 from DE | ![urlscan](screenshots/urlscan.png) |
+| urlscan.io — `45.158.83.8` (sending IP) | **Clean / legitimate:** `http://45.158.83.8/` → 307 → 302 → **`https://mailtrap.io/contact-details/`**. IP is `AS14618 AMAZON-AES` (AWS); `mailtrap.io` is a 13-year-old domain owned by **Railsware Products LLC** (US). No malicious classification | ![IP scan](screenshots/ip_45_158_83_8.png) |
+| DNS lookup — `ifco.com.tr` | **Legitimate stack confirmed:** SPF includes `smtp.mailtrap.live`; MX → Google Workspace; NS → Cloudflare (see §4.2) | ![DNS](screenshots/dns.png) |
 | [VirusTotal — `dreimbuko.buzz` (domain)](https://www.virustotal.com/gui/domain/dreimbuko.buzz) | **0/92 clean** — no reputation yet (fresh domain). Registrar **NameSilo, LLC**; passive DNS shows **only Cloudflare IPs since birth** (2026-10-27); 1 subdomain (apex only); 1 SSL cert (first seen 2026-10-27). Details quoted in §4.4 | (VT Details tab — quoted in §4.4) |
 | [VirusTotal — `82.202.170.126` (IP, the shortener's server)](https://www.virustotal.com/gui/ip-address/82.202.170.126) | **2/92** engines: BitDefender, G-Data = *Malware*; community score **−3**; tag `self-signed`; reanalyzed 11 Dec 2026. Full breakdown quoted in §4.8 | (VT IP page — quoted in §4.8) |
 | [VirusTotal — URL report for the landing `https://dreimbuko.buzz/`](https://www.virustotal.com/gui/url/386667897e076ce247fdf4fb344b8fe6d8a0f96fd73fe5921cc4cf11bb289c21) | First submitted **2026-10-28** — one day after the domain was registered; last analysis 2026-11-20. Headline **0/93** ("no malicious"), yet the vendor list shows **alphaMountain.ai = Suspicious, Fortinet = Spam, Gridinsoft = Suspicious**. VT's own fetch **ended at the Cloudflare Turnstile** (final URL = `challenges.cloudflare.com/…/turnstile/…`, body 0 B) — an independent third confirmation of the challenge wall. Categories: "Suspicious, Newly Registered" (alphaMountain.ai), "newly registered websites" (Forcepoint) | (VT URL page) |
@@ -299,7 +299,7 @@ Subdomains:        1 (apex only)
 - **Stable registrant handle** across three WHOIS snapshots — the registration was not being rotated or re-registered during the campaign window.
 - **Wildcard TLS from birth:** [CertSpotter](https://api.certspotter.com/v1/issuances?domain=dreimbuko.buzz&include_subdomains=true&expand=dns_names) shows **5 certificates** covering `*.dreimbuko.buzz` + apex — three issued within ~1 minute on 27 Oct 2026 (16:26–16:27 UTC), then re-issues on 29 Oct and 3 Nov, all valid ~90 days (to late Jan 2027), none revoked. The wildcard signals the kit anticipated subdomains from day one.
 
-![Landing page](../screenshots/urlscan.png)
+![Landing page](screenshots/urlscan.png)
 
 ### 4.5 CTA button verification
 
