@@ -446,7 +446,7 @@ The CTA chain runs through `goo.su` — a shortener the attacker does not own. P
 | VirusTotal | [domain `goo.su`](https://www.virustotal.com/gui/domain/goo.su) (6/92), [domain `dreimbuko.buzz`](https://www.virustotal.com/gui/domain/dreimbuko.buzz) (0/92), [IP `82.202.170.126`](https://www.virustotal.com/gui/ip-address/82.202.170.126) (2/92), URL report — see §4.3 |
 | WHOIS / RDAP | domain registration data (`.tr` registry whois; NameSilo WHOIS history via VT) |
 | DNS lookup tool | verifying SPF/MX/NS records of the impersonated domain |
-| AlienVault OTX API | pulse counts: [`dreimbuko.buzz`](https://otx.alienvault.com/api/v1/indicators/domain/dreimbuko.buzz/general) = 0, [`goo.su`](https://otx.alienvault.com/api/v1/indicators/domain/goo.su/general) = 50 (known-abused shortener), [`82.202.170.126`](https://otx.alienvault.com/api/v1/indicators/IPv4/82.202.170.126/general) = 0 (RU, AS29182) |
+| AlienVault OTX API | pulse counts: [`dreimbuko.buzz`](https://otx.alienvault.com/api/v1/indicators/domain/dreimbuko.buzz/general) = 0, [`goo.su`](https://otx.alienvault.com/api/v1/indicators/domain/goo.su/general) = 50 (known-abused shortener), [`82.202.170.126`](https://otx.alienvault.com/api/v1/indicators/IPv4/82.202.170.126/general) = 0 (RU, AS29182), `mailtrap.live` + `mailtrapsend.com` = 0 (relay domains clean) |
 | [URLhaus (HTML browse)](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) | API was down; HTML search: [`dreimbuko.buzz`](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) = 0 URLs, [`goo.su`](https://urlhaus.abuse.ch/browse.php?search=goo.su) = 4 URLs all tagged `dropped-by-SmokeLoader` (2023) |
 | [OpenPhish community feed](https://openphish.com/feed.txt) | full active-phishing feed scan (11 Dec 2026) — landing absent, `goo.su/UB3dx` present |
 | [MalwareBazaar](https://bazaar.abuse.ch/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af/) | hash lookup of the HybridAnalysis URL-sample — no records |
@@ -457,6 +457,7 @@ The CTA chain runs through `goo.su` — a shortener the attacker does not own. P
 | [CertSpotter](https://api.certspotter.com/v1/issuances?domain=dreimbuko.buzz&include_subdomains=true&expand=dns_names) | certificate transparency — 5 wildcard certs, 3 issued within the first minute of the domain's life |
 | [Shodan InternetDB](https://internetdb.shodan.io/82.202.170.126) | host fingerprint of the shortener's server — ports, PHP version, version-associated CVEs |
 | [HackerTarget reverse IP](https://api.hackertarget.com/reverseiplookup/?q=82.202.170.126) | co-hosted domains on `82.202.170.126` |
+| Google exact-match dorking | `"dreimbuko.buzz"` — **0 results**: the landing is not indexed anywhere on the web |
 
 ---
 
@@ -475,6 +476,7 @@ The CTA chain runs through `goo.su` — a shortener the attacker does not own. P
 - Wayback Machine: **0 snapshots** of the landing and of `goo.su/WJXe0` — payload never archived; Google Safe Browsing: no unsafe content (11 Dec); Cisco Talos: Unknown, not blocklisted; PhishTank: no evidence (inconclusive)
 - CertSpotter: 5 wildcard certificates (3 within the first minute of birth, re-issues 29 Oct / 3 Nov); Shodan InternetDB + HackerTarget reverse IP: server runs PHP 8.2.29, neighbors are `goo.su` and an unattributed `puriva-life.com` (0 pulses, 0 scans)
 - Brand baseline: `ifco.com.tr` — 1 urlscan scan in 30 days (ours), 0 OTX pulses — no prior targeting visible
+- Web dorking: Google exact-match `"dreimbuko.buzz"` = **0 results** — the landing is not indexed anywhere on the web; Bing served no relevant hits; DuckDuckGo (HTTP 500) and Mojeek (captcha) blocked. OTX: `mailtrap.live` and `mailtrapsend.com` = **0 pulses** — the sending platform carries no abuse history
 - Tried and failed/inconclusive this round: SpamCop blocklist lookup, archive.ph, GreyNoise API (fetch errors); PhishTank search did not filter
 - VirusTotal IP report: 2/92 *Malware* (BitDefender, G-Data), community −3, `ddos-guard` cert on the IP, 407 communicating files (Spanish invoice malspam), hosting = JSC Datacenter with RIPE abuse contact `AR46749-RIPE`
 - VirusTotal file lookups for the HybridAnalysis URL-sample hash (SHA-256 `71a00531…`, MD5 `92042d47…`): **no file entity** ("Item not found") — the hash is also *not* sha256 of any plain variant of the landing URL (verified locally). The landing **URL entity** does exist and is recorded in §4.3
