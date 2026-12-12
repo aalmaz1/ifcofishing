@@ -487,6 +487,8 @@ Fallback:  ittybittybook.com/referrer/verify-email/10011/45a4b747f955b1967aa8cb5
 
 ![Mailtrap abuse response](screenshots/mailtrap_response.png)
 
+**Wave-2 escalation (12 Dec 2026):** further reports filed from the same mailbox — **GoDaddy** `abuse@godaddy.com` (the second-sample sending flow, `ittybittybook.com`, §4.9); **Google Safe Browsing** report form for `dreimbuko[.]buzz` (Threat Type *Social Engineering*, Threat Category *Other Phishing*, redirect-chain and evidence links); **NameSilo** `abuse@namesilo.com` (email report with the original email PDF attached — auto-replied with ticket `33184384:175916`, created 2026-12-12T16:57:59Z, directing abuse handling to their web form, which was submitted the same day with the phishing-email screenshot as proof, target `dreimbuko[.]buzz`, the full `kw=` landing URL and evidence links). Not filed in this wave: Cloudflare abuse form, `webdc[.]ru` host abuse, PhishTank, URLhaus.
+
 **Exhausted (results in §4):** archives (Wayback 0 snapshots), sandboxes (HybridAnalysis: challenge solved then deflected, §4.7), reputation feeds (VirusTotal, Google Safe Browsing, Cisco Talos, OpenPhish, URLhaus, AbuseIPDB, AlienVault OTX, MalwareBazaar), certificate transparency (5 wildcard certs), server fingerprint (Shodan, HackerTarget), brand baseline (urlscan / OTX / VirusTotal all clean), campaign dorking.
 
 **Negative results worth keeping:**
