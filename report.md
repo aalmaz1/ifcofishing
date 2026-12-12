@@ -38,7 +38,7 @@ IFCO - Istanbul Fashion Connection
 - [x] **Linguistic inconsistency** — an English marketing email with a Russian lure injected mid-sentence: *"Dear Вау! Ваш уникальный бонус ждёт вас! Посмотрите детали по ссылке https://goo.su/WJXe0,"*. The template merges `Dear {name}` with a localized bonus offer — a clear sign of list-based mass mailing with a dynamic injection block.
 - [x] **URL shortener** — `https://goo.su/WJXe0` hides the final destination. The legitimate part of the template never contains raw shorteners.
 - [x] **Urgency / action framing** — "CREATE YOUR BADGE NOW FOR FAST-TRACK ENTRY" pushes the recipient to click without thinking.
-- [x] **Context spoofing** — borrows the IFCO brand: a clean, professional layout and the logo loaded from the real `www.ifco.com.tr`. Event details (Istanbul Expo Center, Feb 3–6 2027) are as stated in the email itself — not independently verified.
+- [x] **Context spoofing** — borrows the IFCO brand: a clean, professional layout and the logo loaded from the real `www.ifco.com.tr`. Event details (Istanbul Expo Center, Feb 3–6 2027) match what the real site advertises (verified during the investigation, §4.5).
 - [x] **Mixed template** — a single hostile paragraph spliced into an otherwise coherent English HTML template. Combined with the `Feedback-ID` campaign name (§2.3), this is *consistent with* an existing legitimate campaign template being modified before sending — an inference, not a confirmed fact.
 - [x] **Sender domain check** — verified in §4.1: `ifco.com.tr` is a genuine, 5-year-old domain of İTKİB Fuarcılık A.Ş. The domain is **not** a look-alike; the anomaly is in the content and the sending path.
 
@@ -260,7 +260,7 @@ TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
 
 Facts from the urlscan.io scan:
 
-- **Domain age: 44 days** as of the scan (urlscan `domainAgeDays: 44`) — registered ~28 Oct 2026, one day after the TLS cert was issued (27 Oct 2026, issuer WE1). A short-lived domain, unlike the 5-year-old impersonated `ifco.com.tr`.
+- **Domain age: 44 days** as of the scan (urlscan `domainAgeDays: 44`) — registered **27 Oct 2026** (`Creation Date: 2026-10-27T17:09:59Z`, NameSilo registry WHOIS via Cisco Talos), the same day its TLS certs were issued (issuer WE1). A short-lived domain, unlike the 5-year-old impersonated `ifco.com.tr`.
 - **Behind Cloudflare** (188.114.97.3 / 172.67.x / IPv6, AS13335, "Ascension Island" GeoIP) — origin IP hidden behind the proxy.
 - **Every public scan ends at HTTP 403** (Cloudflare challenge, locale-rotating titles); the detonation that passed it was deflected **302 → google.com** (§4.7). Heaviest scan **251 requests / 14.9 MB** ([example](https://urlscan.io/result/01a264a4-e97b-73de-8179-d00689cd0107/)) still `403` — weight comes from the `goo.su` redirect chain, not the landing. [VT URL report](https://www.virustotal.com/gui/url/386667897e076ce247fdf4fb344b8fe6d8a0f96fd73fe5921cc4cf11bb289c21) ends at the **Turnstile endpoint, 0 B**.
 - **The Russian-AS IP is the shortener's server, not the landing's** — `82.202.170.126` (AS29182, RU-JSCOT, JSC OT) is where `goo.su` resolved during the redirect chain; cross-referenced by the VT URL report, which associates `goo.su` with this IP. The landing itself sits behind Cloudflare. This matches the Russian-language lure and the REG.ru-registered shortener.
@@ -327,7 +327,7 @@ The pivot revealed that our link is **one of at least 11 different `goo.su` shor
 **Observations:**
 
 - **`kw=` pattern: `DDMM` + type + suffix.** In all 11 observed cases the leading 4 digits read as a date (DDMM) that is **on or before** the scan date — e.g. our `1112` = 11 December, the day the email arrived; `1111` observed on 16 Nov. *Consistent with a link-creation-date tag* (hypothesis — fits every data point, not confirmed against the operators' tooling).
-- **Campaign active since at least 16 Nov 2026** (earliest scan inside the 30-day window); the domain itself was born ~28 Oct 2026.
+- **Campaign active since at least 16 Nov 2026** (earliest scan inside the 30-day window); the domain itself was born **27 Oct 2026** (registry creation date).
 - **Type field varies**: `SUR` vs `PER` vs `GOSU` prefixes — different lure/traffic types sharing one landing (interpretation of the naming, unconfirmed).
 - **Already on threat intel radar:** two of the short URLs were submitted by the **HybridAnalysis** sandbox (`zYbDd`, `QW53tC`).
 - **No scanner has ever seen the payload page** — all 21 scans ended at the Cloudflare 403 challenge.
@@ -408,7 +408,7 @@ Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.d
 3. The only reliable human-readable signals were **content-level**: a language-inconsistent injected paragraph and a raw URL shortener inside a polished brand template.
 4. The landing evades analysis — the challenge stops scanners; the sandbox that passed it was deflected (§4.7).
 5. DMARC policy is `p=none` — monitoring only, no enforcement (§4.2).
-6. The payload family is identified as **SmokeLoader** (VirusTotal crowdsourced verdict, Cluster25), and the delivery shortener independently shows a multi-year history as a SmokeLoader drop channel (URLhaus, 2023) — two independent sources converge on the same family (§4.3, §4.8).
+6. The **shortener** has a documented **SmokeLoader** history — VirusTotal crowdsourced context on the `goo.su` domain (Cluster25) and URLhaus's 2023 drop-channel entries (§4.3, §4.8). Our own payload page was never captured, so its family remains unconfirmed (§4.7, §5).
 
 ### How to stay safe
 
@@ -461,9 +461,5 @@ Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.d
 - VirusTotal file lookup of the HybridAnalysis URL-sample hash (SHA-256 `71a00531…`, MD5 `92042d47…`): **no file entity** — the hash is also *not* sha256 of any plain variant of the landing URL (verified locally); the landing **URL entity** does exist and is recorded in §4.3
 - Google exact-match dorks: `"dreimbuko.buzz"`, [`"IFCO_Badge_Verification_EN"`](https://www.google.com/search?q=%22IFCO_Badge_Verification_EN%22) (Feedback-ID), [`"u4193706817"`](https://www.google.com/search?q=%22u4193706817%22) (tracking host) — all **0 results**: no indexed footprint, no other public reports of this campaign. Bing no relevant hits; DuckDuckGo (HTTP 500) and Mojeek (captcha) blocked
 - Tried and failed/inconclusive: SpamCop, archive.ph, GreyNoise (fetch errors); PhishTank search did not filter; FortiGuard web-filter lookup (captcha); IBM X-Force Exchange (login-gated); AlienVault OTX API for `goo.su` unreachable in the final sweep (2 attempts — the earlier count of 50 pulses stands; the campaign itself has 0 pulses)
-
-**Open leads (not yet completed):**
-
-1. **Abuse reports** — `abuse@mailtrap.io` (deferred) and the impersonated brand (IFCO)
 
 **Boundary:** capturing the live payload would require a real browser from a residential IP against live phishing infrastructure — outside this study's safe methodology (§4.7). Everything enumerable was enumerated.
