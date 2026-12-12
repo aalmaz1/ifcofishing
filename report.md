@@ -233,7 +233,7 @@ TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
 | [urlscan.io — `goo[.]su/WJXe0`](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/) (resolved **without clicking**) | **Redirect chain resolved:** `http://goo[.]su/WJXe0` → 307 → https → 307 → 301 → **`https://dreimbuko[.]buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** → 307. Scanned 11 Dec 2026 from DE | ![urlscan](screenshots/urlscan.png) |
 | urlscan.io — `45.158.83.8` (sending IP) | **Clean / legitimate:** `http://45.158.83.8/` → 307 → 302 → **`https://mailtrap.io/contact-details/`**. IP is `AS14618 AMAZON-AES` (AWS); `mailtrap.io` is a 13-year-old domain owned by **Railsware Products LLC** (US). No malicious classification. **VirusTotal: 0/92**; RDAP network name **`US-MAILTRAP-IO`** — the /24 is Mailtrap's own allocation (registered 2023-08), abuse contact `ACRO42702-RIPE` | ![IP scan](screenshots/ip_45_158_83_8.png) |
 | DNS lookup — `ifco.com.tr` | **Legitimate stack confirmed:** SPF includes `smtp.mailtrap.live`; MX → Google Workspace; NS → Cloudflare (see §4.2) | ![DNS](screenshots/dns.png) |
-| [VirusTotal — `dreimbuko[.]buzz` (domain)](https://www.virustotal.com/gui/domain/dreimbuko.buzz) | **0/92 clean** — no reputation yet (fresh domain). Registrar **NameSilo, LLC**; passive DNS shows **only Cloudflare IPs since birth** (2026-10-27); 1 subdomain (apex only); 1 SSL cert (first seen 2026-10-27). Details quoted in §4.4 | (VT Details tab — quoted in §4.4) |
+| [VirusTotal — `dreimbuko[.]buzz` (domain)](https://www.virustotal.com/gui/domain/dreimbuko.buzz) | **0/92 clean** — no reputation yet (fresh domain); re-verified 12 Dec, still 0/92 (last analysis 16 h earlier). Registrar **NameSilo, LLC**; passive DNS shows **only Cloudflare IPs since birth** (2026-10-27); 1 subdomain (apex only); 1 SSL cert (first seen 2026-10-27). Details quoted in §4.4 | (VT Details tab — quoted in §4.4) |
 | [VirusTotal — `82.202.170.126` (IP, the shortener's server)](https://www.virustotal.com/gui/ip-address/82.202.170.126) | **2/92** engines: BitDefender, G-Data = *Malware*; community score **−3**; tag `self-signed`; reanalyzed 11 Dec 2026. Full breakdown quoted in §4.8 | (VT IP page — quoted in §4.8) |
 | [VirusTotal — URL report for the landing `https://dreimbuko[.]buzz/`](https://www.virustotal.com/gui/url/386667897e076ce247fdf4fb344b8fe6d8a0f96fd73fe5921cc4cf11bb289c21) | First submitted **2026-10-28** — one day after the domain was registered; last analysis 2026-11-20. Headline **0/93** ("no malicious"), yet the vendor list shows **alphaMountain.ai = Suspicious, Fortinet = Spam, Gridinsoft = Suspicious**. VT's own fetch **ended at the Cloudflare Turnstile** (final URL = `challenges.cloudflare.com/…/turnstile/…`, body 0 B) — an independent third confirmation of the challenge wall. Categories: "Suspicious, Newly Registered" (alphaMountain.ai), "newly registered websites" (Forcepoint) | (VT URL page) |
 
@@ -304,13 +304,14 @@ Subdomains:        1 (apex only)
 
 ### 4.6 Campaign pivot: related short URLs (urlscan search)
 
-**Query:** [`page.domain:dreimbuko[.]buzz`](https://urlscan.io/api/v1/search/?q=page.domain:dreimbuko.buzz) via the urlscan search API ([human-readable search](https://urlscan.io/search/#page.domain:dreimbuko.buzz)) — **21 public scans in 30 days** (`has_more: false`; scans older than 30 days are outside the search window).
+**Query:** [`page.domain:dreimbuko[.]buzz`](https://urlscan.io/api/v1/search/?q=page.domain:dreimbuko.buzz) via the urlscan search API ([human-readable search](https://urlscan.io/search/#page.domain:dreimbuko.buzz)) — **28 public scans in 30 days** as of 12 Dec 2026 (`has_more: false`; scans older than 30 days are outside the search window).
 
-The pivot revealed that our link is **one of at least 11 different `goo[.]su` short codes** resolving to the same landing, each carrying a different `kw=` tag:
+The pivot revealed that our link is **one of at least 12 different `goo[.]su` short codes** resolving to the same landing, each carrying a different `kw=` tag:
 
 | Short code | `kw=` tag | First observed |
 |------------|-----------|----------------|
 | `WJXe0` **(our email)** | `1112SUR_INB_NEW_1` | 11 Dec 2026 |
+| `IpJW` | `0712SUR_11_5` | 11 Dec 2026 |
 | `Pu6LE` | `2611PER_11_1` | 5 Dec 2026 |
 | `xUrA6` | `3011SUR_11_1` | 4 Dec 2026 |
 | `IxmENoK` | `2511PER_11_1` | 3 Dec 2026 |
@@ -326,11 +327,11 @@ The pivot revealed that our link is **one of at least 11 different `goo[.]su` sh
 
 **Observations:**
 
-- **`kw=` pattern: `DDMM` + type + suffix.** In all 11 observed cases the leading 4 digits read as a date (DDMM) that is **on or before** the scan date — e.g. our `1112` = 11 December, the day the email arrived; `1111` observed on 16 Nov. *Consistent with a link-creation-date tag* (hypothesis — fits every data point, not confirmed against the operators' tooling).
-- **Campaign active since at least 16 Nov 2026** (earliest scan inside the 30-day window); the domain itself was born **27 Oct 2026** (registry creation date).
+- **`kw=` pattern: `DDMM` + type + suffix.** In all 12 observed cases the leading 4 digits read as a date (DDMM) that is **on or before** the scan date — e.g. our `1112` = 11 December, the day the email arrived; `1111` observed on 16 Nov. *Consistent with a link-creation-date tag* (hypothesis — fits every data point, not confirmed against the operators' tooling).
+- **Campaign active since at least 16 Nov 2026** (earliest scan inside the 30-day window) and **still active on 12 Dec 2026** — scans of our own short code continue (latest at 10:53 UTC that morning); the domain itself was born **27 Oct 2026** (registry creation date).
 - **Type field varies**: `SUR` vs `PER` vs `GOSU` prefixes — different lure/traffic types sharing one landing (interpretation of the naming, unconfirmed).
 - **Already on threat intel radar:** two of the short URLs were submitted by the **HybridAnalysis** sandbox (`zYbDd`, `QW53tC`).
-- **No scanner has ever seen the payload page** — all 21 scans ended at the Cloudflare 403 challenge.
+- **No scanner has ever seen the payload page** — all 28 scans ended at the Cloudflare 403 challenge.
 
 ---
 
@@ -493,6 +494,7 @@ Fallback:  ittybittybook.com/verify-email/10011/45d4b747655b1967aa18cb5ea16b155b
 - VirusTotal file lookup of the HybridAnalysis URL-sample hash (SHA-256 `71a00531…`, MD5 `92042d47…`): **no file entity** — the hash is also *not* sha256 of any plain variant of the landing URL (verified locally); the landing **URL entity** does exist and is recorded in §4.3
 - Google exact-match dorks: `"dreimbuko[.]buzz"`, [`"IFCO_Badge_Verification_EN"`](https://www.google.com/search?q=%22IFCO_Badge_Verification_EN%22) (Feedback-ID), [`"u4193706817"`](https://www.google.com/search?q=%22u4193706817%22) (tracking host) — all **0 results**: no indexed footprint, no other public reports of this campaign. Bing no relevant hits; DuckDuckGo (HTTP 500) and Mojeek (captcha) blocked
 - `goo[.]su/1D2cv` (second sample, §4.9): **0 urlscan scans** — destination unknown; resolving it would require clicking a live phishing link (out of scope)
+- **Re-verification (12 Dec 2026):** Google Safe Browsing still "No unsafe content" (page updated 12 Dec); AbuseIPDB unchanged (9% confidence, 8 reports, latest 3 Dec — spam via `smaqty[.]com` linking `goo[.]su`); no PhishTank sightings of our URLs (search did not filter again); CertSpotter shows **no new certificates since 3 Nov** (no infra restart); `dreimbuko[.]buzz` A/NS unchanged (Cloudflare `172.67.155.230` / `104.21.81.12`, NS `millie`+`alfred.ns.cloudflare.com`)
 - Tried and failed/inconclusive: SpamCop, archive.ph, GreyNoise (fetch errors); PhishTank search did not filter; FortiGuard web-filter lookup (captcha); IBM X-Force Exchange (login-gated); AlienVault OTX API for `goo[.]su` unreachable in the final sweep (2 attempts — the earlier count of 50 pulses stands; the campaign itself has 0 pulses)
 
 **Boundary:** capturing the live payload would require a real browser from a residential IP against live phishing infrastructure — outside this study's safe methodology (§4.7). Everything enumerable was enumerated.
