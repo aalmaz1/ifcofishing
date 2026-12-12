@@ -251,6 +251,8 @@ TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
 - AbuseIPDB domain check — resolves to Cloudflare's shared proxy (`172.67.155.230`, whitelisted subnet, 0%): no signal is possible for a proxied domain
 - PhishTank — the search returned no evidence of a listing; the results were unfiltered, so this is treated as *inconclusive*, not as proof of absence
 - **Brand baseline:** [`ifco.com.tr` on urlscan](https://urlscan.io/api/v1/search/?q=page.domain:ifco.com.tr) shows only 1 public scan in 30 days (ours), [0 OTX pulses](https://otx.alienvault.com/api/v1/indicators/domain/ifco.com.tr/general), [VirusTotal domain 0/92](https://www.virustotal.com/gui/domain/ifco.com.tr) (last analysis 15 days before 11 Dec, community 0) — no prior targeting or flagging of the impersonated brand
+- [Netcraft site report](https://sitereport.netcraft.com/?url=http://dreimbuko.buzz): **"Date first seen: New"**, site title "Just a moment..." (the challenge itself), Cloudflare netblock, DNSSEC enabled, no SPF/DMARC (the landing sends no mail), client-pull redirect detected — no history, consistent with a 44-day-old domain
+- Spamhaus and SURBL — **not listed**: [DBL for the domain](https://dns.google/resolve?name=dreimbuko.buzz.dbl.spamhaus.org&type=A), [ZEN for `45.158.83.8`](https://dns.google/resolve?name=8.83.158.45.zen.spamhaus.org&type=A) and [`82.202.170.126`](https://dns.google/resolve?name=126.170.202.82.zen.spamhaus.org&type=A), [SURBL multi](https://dns.google/resolve?name=dreimbuko.buzz.multi.surbl.org&type=A) — all NXDOMAIN via Google Public DNS; blocklists have not caught up with the fresh domain, the same pattern as GSB/VT 0/92
 
 ### 4.4 Live page / infrastructure
 
@@ -441,6 +443,7 @@ Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.d
 | [CertSpotter](https://api.certspotter.com/v1/issuances?domain=dreimbuko.buzz&include_subdomains=true&expand=dns_names) | certificate transparency — 5 wildcard certs, 3 issued within the first minute of the domain's life |
 | [Shodan InternetDB](https://internetdb.shodan.io/82.202.170.126) | host fingerprint of the shortener's server — ports, PHP version, version-associated CVEs |
 | [HackerTarget reverse IP](https://api.hackertarget.com/reverseiplookup/?q=82.202.170.126) | co-hosted domains on `82.202.170.126` |
+| [Netcraft](https://sitereport.netcraft.com/?url=http://dreimbuko.buzz) / Spamhaus / SURBL | site report — "Date first seen: New"; blocklist DNS queries (DBL, ZEN ×2 IPs, `multi.surbl`) — **all not listed** (NXDOMAIN) |
 | Google exact-match dorking | `"dreimbuko.buzz"`, `"IFCO_Badge_Verification_EN"`, `"u4193706817"` — **0 results each** (§8) |
 
 ---
@@ -453,7 +456,7 @@ Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.d
 
 - VirusTotal file lookup of the HybridAnalysis URL-sample hash (SHA-256 `71a00531…`, MD5 `92042d47…`): **no file entity** — the hash is also *not* sha256 of any plain variant of the landing URL (verified locally); the landing **URL entity** does exist and is recorded in §4.3
 - Google exact-match dorks: `"dreimbuko.buzz"`, [`"IFCO_Badge_Verification_EN"`](https://www.google.com/search?q=%22IFCO_Badge_Verification_EN%22) (Feedback-ID), [`"u4193706817"`](https://www.google.com/search?q=%22u4193706817%22) (tracking host) — all **0 results**: no indexed footprint, no other public reports of this campaign. Bing no relevant hits; DuckDuckGo (HTTP 500) and Mojeek (captcha) blocked
-- Tried and failed/inconclusive: SpamCop, archive.ph, GreyNoise (fetch errors); PhishTank search did not filter; AlienVault OTX API for `goo.su` unreachable in the final sweep (2 attempts — the earlier count of 50 pulses stands; the campaign itself has 0 pulses)
+- Tried and failed/inconclusive: SpamCop, archive.ph, GreyNoise (fetch errors); PhishTank search did not filter; FortiGuard web-filter lookup (captcha); IBM X-Force Exchange (login-gated); AlienVault OTX API for `goo.su` unreachable in the final sweep (2 attempts — the earlier count of 50 pulses stands; the campaign itself has 0 pulses)
 
 **Open leads (not yet completed):**
 
