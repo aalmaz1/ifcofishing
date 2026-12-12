@@ -393,7 +393,7 @@ Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.d
 - **Impersonating:** IFCO — Istanbul Fashion Connection (real brand: real domain per WHOIS, real logo loaded from `www.ifco.com.tr`)
 - **Delivery mechanism:** the message traveled a **pre-existing, legitimate sending path** — Mailtrap relay (`45.158.83.8`, redirects to the official `mailtrap.io`) authorized by the domain's own SPF/DKIM records, hence all checks passed
 - **Payload delivery:** a Russian-language lure paragraph (`Dear Вау! … бонус …`) spliced into an otherwise coherent English campaign template → `goo.su` shortener → `dreimbuko.buzz`. The original CTA button was left untouched and verified genuine (§4.5)
-- **Most likely compromise vector (hypothesis):** unauthorized use of an existing Mailtrap sending account configured for `mail.ifco.com.tr` (campaign `IFCO_Badge_Verification_EN` already present). Alternatives not excluded by the headers: leaked credentials, rogue insider/agency access, or compromise of a system that can trigger Mailtrap sends
+- **Most likely compromise vector (hypothesis):** unauthorized use of an existing Mailtrap sending account configured for `mail.ifco.com.tr` (campaign `IFCO_Badge_Verification_EN` already present). Alternatives not excluded by the headers: leaked credentials, rogue insider/agency access, or compromise of a system that can trigger Mailtrap sends. Mailtrap's abuse team later attributed the send to an **unprotected web-form trigger** (their reply, §8) — a mechanism that explains how the address was submitted, but not the injected content; both readings remain open
 - **Why it works:** recipients (and mail filters) see `authentication: pass` and a real brand's template — the only red flags are the injected paragraph and the shortener
 - **Infrastructure signals:** `dreimbuko.buzz` — NameSilo, **27 Oct 2026**, Cloudflare from day one; `goo.su` — Russian AS (`82.202.170.126`/AS29182), REG.ru, negative community score; **11+ short codes** → same landing with date-stamped `kw=` tags (§4.6) — multi-day campaign, already tracked by sandboxes
 
@@ -453,6 +453,10 @@ Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.d
 **Actions taken:** abuse reports filed from a separate reporter mailbox — `abuse@mailtrap.io` (primary: compromised sending account), `ifas@itkib.org.tr` (brand contact from the official IFCO contact page; the original email PDF attached to both), `abuse@netcrafters.host` (RIPE `AR46749-RIPE`, for `v2.goo.su` / `82.148.227.216`) — all three confirmed from the sender's Sent folder:
 
 ![Abuse reports filed — Sent folder](screenshots/abuse_reports.png)
+
+**Response from Mailtrap (12 Dec 2026):** their abuse team replied that they reviewed the send, stated it is *not a phishing attempt*, and attributed it to *someone entering the recipient's address into an unprotected web form* — the message was sent automatically in response to that submission; no action needed, and they *notified the sender to secure the form*. This explains a delivery trigger but does not address the message content: the injected lure paragraph and the redirect chain to a phishing landing (§1, §4.3, §4.7) are unexplained by the form-submission model. Recorded here as the provider's official position:
+
+![Mailtrap abuse response](screenshots/mailtrap_response.png)
 
 **Exhausted (results in §4):** archives (Wayback 0 snapshots), sandboxes (HybridAnalysis: challenge solved then deflected, §4.7), reputation feeds (VirusTotal, Google Safe Browsing, Cisco Talos, OpenPhish, URLhaus, AbuseIPDB, AlienVault OTX, MalwareBazaar), certificate transparency (5 wildcard certs), server fingerprint (Shodan, HackerTarget), brand baseline (urlscan / OTX / VirusTotal all clean), campaign dorking.
 
