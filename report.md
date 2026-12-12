@@ -3,14 +3,14 @@
 > **Date received:** 11 December 2026, 16:52 (local) / 08:52:48 GMT
 > **Mail provider:** Gmail
 > **Attack type:** credential harvesting (suspected) — phishing delivered over **legitimate** transactional-email infrastructure
-> **Severity:** medium–high — hostile content delivered through fully authenticated legitimate infrastructure; final redirect target identified (`dreimbuko.buzz`), payload page itself not captured (Cloudflare challenge)
+> **Severity:** medium–high — hostile content delivered through fully authenticated legitimate infrastructure; final redirect target identified (`dreimbuko[.]buzz`), payload page itself not captured (Cloudflare challenge)
 > **Evidence:** [ifco-email-print-sujon.pdf](evidence/ifco-email-print-sujon.pdf)
 
 ---
 
 ## 1. First look at the email
 
-**Sender:** `IFCO <noreply@mail.ifco.com.tr>`
+**Sender:** `IFCO <noreply[@]mail.ifco.com.tr>`
 **Subject:** `IFCO - Create Your Badge`
 **To:** `super.almz2013@gmail.com`
 
@@ -20,7 +20,7 @@ Full body as received (plain-text view):
 CREATE YOUR BADGE NOW FOR FAST-TRACK ENTRY
 
 Dear Вау! Ваш уникальный бонус ждёт вас! Посмотрите детали по ссылке
-https://goo.su/WJXe0,
+https://goo[.]su/WJXe0,
 
 Your online registration for the IFCO - Istanbul Fashion Connection Apparel &
 Fashion Exhibition, which will be held at the Istanbul Expo Center on
@@ -35,8 +35,8 @@ IFCO - Istanbul Fashion Connection
 
 ### Phishing indicators
 
-- [x] **Linguistic inconsistency** — an English marketing email with a Russian lure injected mid-sentence: *"Dear Вау! Ваш уникальный бонус ждёт вас! Посмотрите детали по ссылке https://goo.su/WJXe0,"*. The template merges `Dear {name}` with a localized bonus offer — a clear sign of list-based mass mailing with a dynamic injection block.
-- [x] **URL shortener** — `https://goo.su/WJXe0` hides the final destination. The legitimate part of the template never contains raw shorteners.
+- [x] **Linguistic inconsistency** — an English marketing email with a Russian lure injected mid-sentence: *"Dear Вау! Ваш уникальный бонус ждёт вас! Посмотрите детали по ссылке https://goo[.]su/WJXe0,"*. The template merges `Dear {name}` with a localized bonus offer — a clear sign of list-based mass mailing with a dynamic injection block.
+- [x] **URL shortener** — `https://goo[.]su/WJXe0` hides the final destination. The legitimate part of the template never contains raw shorteners.
 - [x] **Urgency / action framing** — "CREATE YOUR BADGE NOW FOR FAST-TRACK ENTRY" pushes the recipient to click without thinking.
 - [x] **Context spoofing** — borrows the IFCO brand: a clean, professional layout and the logo loaded from the real `www.ifco.com.tr`. Event details (Istanbul Expo Center, Feb 3–6 2027) match what the real site advertises (verified during the investigation, §4.5).
 - [x] **Mixed template** — a single hostile paragraph spliced into an otherwise coherent English HTML template. Combined with the `Feedback-ID` campaign name (§2.3), this is *consistent with* an existing legitimate campaign template being modified before sending — an inference, not a confirmed fact.
@@ -115,7 +115,7 @@ Hop 3:  Gmail internal delivery (IPv6, SMTP id jb42csp63307mab)
 
 ### 2.3 Suspicious fields
 
-- `From:` — `IFCO <noreply@mail.ifco.com.tr>` (claimed)
+- `From:` — `IFCO <noreply[@]mail.ifco.com.tr>` (claimed)
 - `X-Mailer: Mailtrap/1.0` — sending client fingerprint
 - `Feedback-ID: IFCO_Badge_Verification_EN:1020874:transactional:mailtrap.io` — appears to encode campaign `IFCO_Badge_Verification_EN`, identifier `1020874`, type `transactional`, provider `mailtrap.io` (interpretation of Mailtrap's Feedback-ID format). Consistent with a pre-existing, pre-configured campaign being used for this send
 - `X-Report-Abuse-To: abuse@mailtrap.io` — reporting address (see §6)
@@ -135,24 +135,24 @@ Hop 3:  Gmail internal delivery (IPv6, SMTP id jb42csp63307mab)
 | `mailtrap.live` (`smtp-83-8.mailtrap.live`, `smtp.mailtrap.live`) | relay infrastructure (legitimate SaaS) | Received / SPF / CFBL |
 | `mailtrapsend.com` (`u4193706817.mailtrapsend.com`) | DKIM domain + open-tracking host | DKIM / pixel |
 | `mailtrap.io` | Mailtrap platform domain — Feedback-ID provider field, abuse-report address, §4.3 scan target | Feedback-ID / X-Report-Abuse-To |
-| `goo.su` | URL shortener — **hostile injected link** | HTML body |
-| **`dreimbuko.buzz`** | **final destination of the injected link** (behind Cloudflare; page content not captured — only the challenge interstitial) | urlscan.io redirect chain |
+| `goo[.]su` | URL shortener — **hostile injected link** | HTML body |
+| **`dreimbuko[.]buzz`** | **final destination of the injected link** (behind Cloudflare; page content not captured — only the challenge interstitial) | urlscan.io redirect chain |
 
 ### IP addresses
 
 | IP | Host | Source |
 |----|------|--------|
 | `45.158.83.8` | `smtp-83-8.mailtrap.live` (Mailtrap relay) | Received / SPF |
-| `188.114.97.3` | `dreimbuko.buzz` (CLOUDFLARENET, AS13335 — proxied) | urlscan.io |
-| `82.202.170.126` | **`goo.su`'s own server** — AS29182 RU-JSCOT JSC OT (Russia). Handled the shortener's redirect hops; cross-referenced: the VT URL report associates `goo.su` with this IP, and urlscan contacted it during the redirect chain | urlscan.io / VirusTotal |
+| `188.114.97.3` | `dreimbuko[.]buzz` (CLOUDFLARENET, AS13335 — proxied) | urlscan.io |
+| `82[.]202[.]170[.]126` | **`goo[.]su`'s own server** — AS29182 RU-JSCOT JSC OT (Russia). Handled the shortener's redirect hops; cross-referenced: the VT URL report associates `goo[.]su` with this IP, and urlscan contacted it during the redirect chain | urlscan.io / VirusTotal |
 
 ### URLs
 
 | URL | Type | Source |
 |-----|------|--------|
-| `https://goo.su/WJXe0` | URL shortener, injected lure link — **primary suspect** | HTML body |
-| `goo.su/Pu6LE`, `xUrA6`, `IxmENoK`, `ZrER0`, `fiAnhU`, `i6uEh9v`, `zYbDd`, `N1gvgG`, `QW53tC`, `g0kQ0Z` | 10 more short codes resolving to the **same landing** with different `kw=` tags — related campaign links (see §4.6) | urlscan.io search pivot |
-| **`https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** | **effective URL after redirects** — destination of the hostile link; `kw=` looks like a campaign/tracking parameter (interpretation of the name) | urlscan.io |
+| `https://goo[.]su/WJXe0` | URL shortener, injected lure link — **primary suspect** | HTML body |
+| `goo[.]su/Pu6LE`, `xUrA6`, `IxmENoK`, `ZrER0`, `fiAnhU`, `i6uEh9v`, `zYbDd`, `N1gvgG`, `QW53tC`, `g0kQ0Z` | 10 more short codes resolving to the **same landing** with different `kw=` tags — related campaign links (see §4.6) | urlscan.io search pivot |
+| **`https://dreimbuko[.]buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** | **effective URL after redirects** — destination of the hostile link; `kw=` looks like a campaign/tracking parameter (interpretation of the name) | urlscan.io |
 | `https://www.ifco.com.tr/fair/badge/email/verify?token=sJQXgaBHDfPvv1XpHCzGF8yZCSex9&email=super.almz2013%40gmail.com` | `CREATE MY BADGE` CTA — **verified genuine**: the route exists on the real site (see §4.5). Verification state returned: *failed* (token expired/used) | HTML body / urlscan.io |
 | `https://www.ifco.com.tr/assets/images/email/logo_1.png` | logo loaded from real domain | HTML body |
 | `https://u4193706817.mailtrapsend.com/op/mxt8K…gif` | 1×1 open-tracking pixel (Mailtrap) | HTML body |
@@ -227,15 +227,15 @@ TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
 
 | Service | Result | Screenshot |
 |---------|--------|------------|
-| [VirusTotal — `goo.su` (domain)](https://www.virustotal.com/gui/domain/goo.su) | **6/92** engines flagged: Bkav, DNS8, Viettel TI = *Malicious*; Gridinsoft, SafeToOpen, Xcitium = *Phishing*. Community score **−76**, top-10K domain, registrar REG.ru. Last analysis: 11 Dec 2026 | ![VT](screenshots/virustotal.png) |
-| VirusTotal — URL report for `goo.su/WJXe0` | **9/93** engines: BitDefender, G-Data, LevelBlue, Lionic, SafeToOpen, Xcitium, Gridinsoft = *Phishing*; Bkav, Viettel TI = *Malicious*; Abusix = Clean. Analyzed 11 Dec 2026 18:11 UTC; final URL `dreimbuko.buzz` answered **200** at analysis time; tags `blocked-waf`, `external-resources`; associated IP `82.202.170.126` | ![VT URL](screenshots/virustotal_url.png) |
+| [VirusTotal — `goo[.]su` (domain)](https://www.virustotal.com/gui/domain/goo.su) | **6/92** engines flagged: Bkav, DNS8, Viettel TI = *Malicious*; Gridinsoft, SafeToOpen, Xcitium = *Phishing*. Community score **−76**, top-10K domain, registrar REG.ru. Last analysis: 11 Dec 2026 | ![VT](screenshots/virustotal.png) |
+| VirusTotal — URL report for `goo[.]su/WJXe0` | **9/93** engines: BitDefender, G-Data, LevelBlue, Lionic, SafeToOpen, Xcitium, Gridinsoft = *Phishing*; Bkav, Viettel TI = *Malicious*; Abusix = Clean. Analyzed 11 Dec 2026 18:11 UTC; final URL `dreimbuko[.]buzz` answered **200** at analysis time; tags `blocked-waf`, `external-resources`; associated IP `82.202.170.126` | ![VT URL](screenshots/virustotal_url.png) |
 | [VirusTotal crowdsourced context](https://www.virustotal.com/gui/domain/goo.su) | **HIGH** — "Activity related to SMOKELOADER (source: Cluster25, 3 years ago): this domain is used by SMOKELOADER" | ![VT](screenshots/virustotal.png) |
-| [urlscan.io — `goo.su/WJXe0`](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/) (resolved **without clicking**) | **Redirect chain resolved:** `http://goo.su/WJXe0` → 307 → https → 307 → 301 → **`https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** → 307. Scanned 11 Dec 2026 from DE | ![urlscan](screenshots/urlscan.png) |
+| [urlscan.io — `goo[.]su/WJXe0`](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/) (resolved **without clicking**) | **Redirect chain resolved:** `http://goo[.]su/WJXe0` → 307 → https → 307 → 301 → **`https://dreimbuko[.]buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`** → 307. Scanned 11 Dec 2026 from DE | ![urlscan](screenshots/urlscan.png) |
 | urlscan.io — `45.158.83.8` (sending IP) | **Clean / legitimate:** `http://45.158.83.8/` → 307 → 302 → **`https://mailtrap.io/contact-details/`**. IP is `AS14618 AMAZON-AES` (AWS); `mailtrap.io` is a 13-year-old domain owned by **Railsware Products LLC** (US). No malicious classification. **VirusTotal: 0/92**; RDAP network name **`US-MAILTRAP-IO`** — the /24 is Mailtrap's own allocation (registered 2023-08), abuse contact `ACRO42702-RIPE` | ![IP scan](screenshots/ip_45_158_83_8.png) |
 | DNS lookup — `ifco.com.tr` | **Legitimate stack confirmed:** SPF includes `smtp.mailtrap.live`; MX → Google Workspace; NS → Cloudflare (see §4.2) | ![DNS](screenshots/dns.png) |
-| [VirusTotal — `dreimbuko.buzz` (domain)](https://www.virustotal.com/gui/domain/dreimbuko.buzz) | **0/92 clean** — no reputation yet (fresh domain). Registrar **NameSilo, LLC**; passive DNS shows **only Cloudflare IPs since birth** (2026-10-27); 1 subdomain (apex only); 1 SSL cert (first seen 2026-10-27). Details quoted in §4.4 | (VT Details tab — quoted in §4.4) |
+| [VirusTotal — `dreimbuko[.]buzz` (domain)](https://www.virustotal.com/gui/domain/dreimbuko.buzz) | **0/92 clean** — no reputation yet (fresh domain). Registrar **NameSilo, LLC**; passive DNS shows **only Cloudflare IPs since birth** (2026-10-27); 1 subdomain (apex only); 1 SSL cert (first seen 2026-10-27). Details quoted in §4.4 | (VT Details tab — quoted in §4.4) |
 | [VirusTotal — `82.202.170.126` (IP, the shortener's server)](https://www.virustotal.com/gui/ip-address/82.202.170.126) | **2/92** engines: BitDefender, G-Data = *Malware*; community score **−3**; tag `self-signed`; reanalyzed 11 Dec 2026. Full breakdown quoted in §4.8 | (VT IP page — quoted in §4.8) |
-| [VirusTotal — URL report for the landing `https://dreimbuko.buzz/`](https://www.virustotal.com/gui/url/386667897e076ce247fdf4fb344b8fe6d8a0f96fd73fe5921cc4cf11bb289c21) | First submitted **2026-10-28** — one day after the domain was registered; last analysis 2026-11-20. Headline **0/93** ("no malicious"), yet the vendor list shows **alphaMountain.ai = Suspicious, Fortinet = Spam, Gridinsoft = Suspicious**. VT's own fetch **ended at the Cloudflare Turnstile** (final URL = `challenges.cloudflare.com/…/turnstile/…`, body 0 B) — an independent third confirmation of the challenge wall. Categories: "Suspicious, Newly Registered" (alphaMountain.ai), "newly registered websites" (Forcepoint) | (VT URL page) |
+| [VirusTotal — URL report for the landing `https://dreimbuko[.]buzz/`](https://www.virustotal.com/gui/url/386667897e076ce247fdf4fb344b8fe6d8a0f96fd73fe5921cc4cf11bb289c21) | First submitted **2026-10-28** — one day after the domain was registered; last analysis 2026-11-20. Headline **0/93** ("no malicious"), yet the vendor list shows **alphaMountain.ai = Suspicious, Fortinet = Spam, Gridinsoft = Suspicious**. VT's own fetch **ended at the Cloudflare Turnstile** (final URL = `challenges.cloudflare.com/…/turnstile/…`, body 0 B) — an independent third confirmation of the challenge wall. Categories: "Suspicious, Newly Registered" (alphaMountain.ai), "newly registered websites" (Forcepoint) | (VT URL page) |
 
 **Reading the VirusTotal result:**
 
@@ -247,7 +247,7 @@ TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
 
 - [Google Safe Browsing](https://transparencyreport.google.com/safe-browsing/search?url=https://dreimbuko.buzz/) — **"No unsafe content found"** (page updated 11 Dec 2026): the landing is not yet flagged
 - [Cisco Talos](https://talosintelligence.com/reputation_center/lookup?search=dreimbuko.buzz) — Web Reputation **Unknown**, **not** on the Talos block list, no email volume
-- [Wayback Machine CDX](https://web.archive.org/cdx/search/cdx?url=dreimbuko.buzz&output=json) — **0 snapshots** of the landing (and 0 of `goo.su/WJXe0`): the payload page was never archived — the archive lead is closed
+- [Wayback Machine CDX](https://web.archive.org/cdx/search/cdx?url=dreimbuko.buzz&output=json) — **0 snapshots** of the landing (and 0 of `goo[.]su/WJXe0`): the payload page was never archived — the archive lead is closed
 - AbuseIPDB domain check — resolves to Cloudflare's shared proxy (`172.67.155.230`, whitelisted subnet, 0%): no signal is possible for a proxied domain
 - PhishTank — the search returned no evidence of a listing; the results were unfiltered, so this is treated as *inconclusive*, not as proof of absence
 - **Brand baseline:** [`ifco.com.tr` on urlscan](https://urlscan.io/api/v1/search/?q=page.domain:ifco.com.tr) shows only 1 public scan in 30 days (ours), [0 OTX pulses](https://otx.alienvault.com/api/v1/indicators/domain/ifco.com.tr/general), [VirusTotal domain 0/92](https://www.virustotal.com/gui/domain/ifco.com.tr) (last analysis 15 days before 11 Dec, community 0) — no prior targeting or flagging of the impersonated brand
@@ -256,16 +256,16 @@ TXT    google-site-verification=2f7qpl6Eit27L8SxCSVhZ_NGyYXVI0Y…
 
 ### 4.4 Live page / infrastructure
 
-**Effective URL:** `https://dreimbuko.buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`
+**Effective URL:** `https://dreimbuko[.]buzz/?kw=1112SUR_INB_NEW_1&YGgGnGAQ`
 
 Facts from the urlscan.io scan:
 
 - **Domain age: 44 days** as of the scan (urlscan `domainAgeDays: 44`) — registered **27 Oct 2026** (`Creation Date: 2026-10-27T17:09:59Z`, NameSilo registry WHOIS via Cisco Talos), the same day its TLS certs were issued (issuer WE1). A short-lived domain, unlike the 5-year-old impersonated `ifco.com.tr`.
 - **Behind Cloudflare** (188.114.97.3 / 172.67.x / IPv6, AS13335, "Ascension Island" GeoIP) — origin IP hidden behind the proxy.
-- **Every public scan ends at HTTP 403** (Cloudflare challenge, locale-rotating titles); the detonation that passed it was deflected **302 → google.com** (§4.7). Heaviest scan **251 requests / 14.9 MB** ([example](https://urlscan.io/result/01a264a4-e97b-73de-8179-d00689cd0107/)) still `403` — weight comes from the `goo.su` redirect chain, not the landing. [VT URL report](https://www.virustotal.com/gui/url/386667897e076ce247fdf4fb344b8fe6d8a0f96fd73fe5921cc4cf11bb289c21) ends at the **Turnstile endpoint, 0 B**.
-- **The Russian-AS IP is the shortener's server, not the landing's** — `82.202.170.126` (AS29182, RU-JSCOT, JSC OT) is where `goo.su` resolved during the redirect chain; cross-referenced by the VT URL report, which associates `goo.su` with this IP. The landing itself sits behind Cloudflare. This matches the Russian-language lure and the REG.ru-registered shortener.
+- **Every public scan ends at HTTP 403** (Cloudflare challenge, locale-rotating titles); the detonation that passed it was deflected **302 → google.com** (§4.7). Heaviest scan **251 requests / 14.9 MB** ([example](https://urlscan.io/result/01a264a4-e97b-73de-8179-d00689cd0107/)) still `403` — weight comes from the `goo[.]su` redirect chain, not the landing. [VT URL report](https://www.virustotal.com/gui/url/386667897e076ce247fdf4fb344b8fe6d8a0f96fd73fe5921cc4cf11bb289c21) ends at the **Turnstile endpoint, 0 B**.
+- **The Russian-AS IP is the shortener's server, not the landing's** — `82.202.170.126` (AS29182, RU-JSCOT, JSC OT) is where `goo[.]su` resolved during the redirect chain; cross-referenced by the VT URL report, which associates `goo[.]su` with this IP. The landing itself sits behind Cloudflare. This matches the Russian-language lure and the REG.ru-registered shortener.
 - **`kw=1112SUR_INB_NEW_1`** — *looks like* a campaign/keyword tracking parameter (interpretation of the naming convention); suggests victims are tagged by traffic source. Pivot analysis of 21 scans shows a `DDMM`-date pattern across 11 short codes — see §4.6.
-- **Scan statistics:** `goo.su` scanned 394 times, `dreimbuko.buzz` **22 times** ([live counter](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/)), and urlscan found **14 similar pages on different IPs/domains/ASNs** — a signal that similar pages exist at scale; whether they belong to the *same* campaign is unverified.
+- **Scan statistics:** `goo[.]su` scanned 394 times, `dreimbuko[.]buzz` **22 times** ([live counter](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/)), and urlscan found **14 similar pages on different IPs/domains/ASNs** — a signal that similar pages exist at scale; whether they belong to the *same* campaign is unverified.
 - Neither urlscan nor Google Safe Browsing had classified the domain at scan time (fresh domain — reputation may not have caught up yet).
 
 **Registration & passive DNS (VirusTotal domain report):**
@@ -285,7 +285,7 @@ Subdomains:        1 (apex only)
 
 - **Born ready-made:** registration, TLS issuance and first passive-DNS sighting all on **27 Oct 2026**, Cloudflare from day one — **origin IP never observed**; registrant handle stable across 3 WHOIS snapshots (no re-registration during the campaign)
 - **0/92 detections**, but category engines already tag it (`new_domain_2m`, "not recommended site", "elevated exposure"; 4 vendors Suspicious/Spam) — the crawl from *unknown* to *flagged* has begun
-- **Wildcard TLS from birth:** [CertSpotter](https://api.certspotter.com/v1/issuances?domain=dreimbuko.buzz&include_subdomains=true&expand=dns_names) — **5 certs** for `*.dreimbuko.buzz` + apex, three issued within ~1 minute on 27 Oct (16:26–16:27 UTC), re-issues 29 Oct / 3 Nov, ~90-day validity, none revoked — the kit anticipated subdomains from day one
+- **Wildcard TLS from birth:** [CertSpotter](https://api.certspotter.com/v1/issuances?domain=dreimbuko.buzz&include_subdomains=true&expand=dns_names) — **5 certs** for `*.dreimbuko[.]buzz` + apex, three issued within ~1 minute on 27 Oct (16:26–16:27 UTC), re-issues 29 Oct / 3 Nov, ~90-day validity, none revoked — the kit anticipated subdomains from day one
 
 ![Landing page](screenshots/urlscan.png)
 
@@ -304,9 +304,9 @@ Subdomains:        1 (apex only)
 
 ### 4.6 Campaign pivot: related short URLs (urlscan search)
 
-**Query:** [`page.domain:dreimbuko.buzz`](https://urlscan.io/api/v1/search/?q=page.domain:dreimbuko.buzz) via the urlscan search API ([human-readable search](https://urlscan.io/search/#page.domain:dreimbuko.buzz)) — **21 public scans in 30 days** (`has_more: false`; scans older than 30 days are outside the search window).
+**Query:** [`page.domain:dreimbuko[.]buzz`](https://urlscan.io/api/v1/search/?q=page.domain:dreimbuko.buzz) via the urlscan search API ([human-readable search](https://urlscan.io/search/#page.domain:dreimbuko.buzz)) — **21 public scans in 30 days** (`has_more: false`; scans older than 30 days are outside the search window).
 
-The pivot revealed that our link is **one of at least 11 different `goo.su` short codes** resolving to the same landing, each carrying a different `kw=` tag:
+The pivot revealed that our link is **one of at least 11 different `goo[.]su` short codes** resolving to the same landing, each carrying a different `kw=` tag:
 
 | Short code | `kw=` tag | First observed |
 |------------|-----------|----------------|
@@ -322,7 +322,7 @@ The pivot revealed that our link is **one of at least 11 different `goo.su` shor
 | `QW53tC` | `1311GOSU_SUR_1` | 17 Nov 2026 |
 | `g0kQ0Z` | `1111GOSU_PER_IA_1` | 16 Nov 2026 |
 
-(plus direct submissions of `dreimbuko.buzz/?kw=2011PER_11_1…` and `…/=1611PER_11_1…`)
+(plus direct submissions of `dreimbuko[.]buzz/?kw=2011PER_11_1…` and `…/=1611PER_11_1…`)
 
 **Observations:**
 
@@ -336,7 +336,7 @@ The pivot revealed that our link is **one of at least 11 different `goo.su` shor
 
 ### 4.7 Sandbox detonation: HybridAnalysis
 
-**Service:** HybridAnalysis (CrowdStrike Falcon Sandbox) — [sample 71a00531…](https://www.hybrid-analysis.com/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af), URL analysis of `https://dreimbuko.buzz/`, first seen 11 Dec 2026 18:31 UTC
+**Service:** HybridAnalysis (CrowdStrike Falcon Sandbox) — [sample 71a00531…](https://www.hybrid-analysis.com/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af), URL analysis of `https://dreimbuko[.]buzz/`, first seen 11 Dec 2026 18:31 UTC
 
 ```text
 Verdict:          Suspicious — 62/100 (Windows 10 64-bit detonation)
@@ -344,7 +344,7 @@ AV:               0/6 malicious, 1 suspicious
 URL-sample hashes: SHA-256 71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af
                    MD5     92042d47960c3a443c3438121a73a371
 Behavior tags:    new_domain, proximity
-Network:          dreimbuko.buzz → 104.21.81.12 (Cloudflare); domain also probed via ICMP
+Network:          dreimbuko[.]buzz → 104.21.81.12 (Cloudflare); domain also probed via ICMP
 ```
 
 **The decisive sequence — even a full sandbox did not see the payload:**
@@ -366,21 +366,21 @@ Either way this **explains the 21/21 failed captures**: scanners die at the chal
 
 ### 4.8 Shortener infrastructure profile (`goo.su`)
 
-Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.domain:goo.su`](https://urlscan.io/api/v1/search/?q=page.domain:goo.su) pivot + abuse.ch + OpenPhish:
+Profile of `goo[.]su` (a shortener the attacker does not own) — urlscan [`page.domain:goo.su`](https://urlscan.io/api/v1/search/?q=page.domain:goo.su) pivot + abuse.ch + OpenPhish:
 
-- **Established commercial service, not attacker infrastructure:** ~9.5 years old (3,473 days per urlscan), protected by **DDoS-Guard** (not Cloudflare), PTR `main.goo.su`, AS29182, GlobalSign AlphaSSL certificate
-- **Shared across unrelated criminal campaigns:** the 100 most recent public urlscan scans of `task.domain:goo.su` (8–11 Dec 2026; [2,582 in 30 days](https://urlscan.io/search/#task.domain:goo.su), ~86/day) land on **≥25 distinct final domains** outside our campaign — RU GitHub Pages credential forms (5 hosts, certs issued 28 Nov 2026), KR Naver login clones (3 hosts, one backend IP `198.20.155.208`), Roblox lookalikes, the Spanish Microsoft login behind OpenPhish's `UB3dx`, a ScreenConnect payload drop, a GitLab `.alz` malware file (`0551f6dba697…`), dead 404 redirectors, casino/VPN/trading redirects — plus legitimate destinations (WhatsApp, Telegram, VK, Sway, Google). Most malicious landings share odd TLS issuers `YR1`/`YR2`/`YE1`; **our landing uses Google Trust Services — separate from the shortener's other tenants**. `v2.goo.su` → **`82.148.227.216`** (RIPE: NetCrafters OU, `/24` registered **31 Oct 2026**) — separate infra from the main shortener (`82.202.170.126`, JSC Datacenter)
+- **Established commercial service, not attacker infrastructure:** ~9.5 years old (3,473 days per urlscan), protected by **DDoS-Guard** (not Cloudflare), PTR `main[.]goo[.]su`, AS29182, GlobalSign AlphaSSL certificate
+- **Shared across unrelated criminal campaigns:** the 100 most recent public urlscan scans of `task.domain:goo[.]su` (8–11 Dec 2026; [2,582 in 30 days](https://urlscan.io/search/#task.domain:goo.su), ~86/day) land on **≥25 distinct final domains** outside our campaign — RU GitHub Pages credential forms (5 hosts, certs issued 28 Nov 2026), KR Naver login clones (3 hosts, one backend IP `198.20.155.208`), Roblox lookalikes, the Spanish Microsoft login behind OpenPhish's `UB3dx`, a ScreenConnect payload drop, a GitLab `.alz` malware file (`0551f6dba697…`), dead 404 redirectors, casino/VPN/trading redirects — plus legitimate destinations (WhatsApp, Telegram, VK, Sway, Google). Most malicious landings share odd TLS issuers `YR1`/`YR2`/`YE1`; **our landing uses Google Trust Services — separate from the shortener's other tenants**. `v2.goo.su` → **`82[.]148[.]227[.]216`** (RIPE: NetCrafters OU, `/24` registered **31 Oct 2026**) — separate infra from the main shortener (`82[.]202[.]170[.]126`, JSC Datacenter)
 - **Scope boundary:** enumerating every code the shortener ever minted is not feasible (millions of codes; brute-forcing would be abusive enumeration, not OSINT), and the shortener's own subdomains can't be listed via certificate transparency (crt.sh unreachable) — but what is enumerable was enumerated, and **the campaign itself is fully covered: all 11 known codes resolve to the same landing** (§4.6)
-- **The shortener runs its own mail stack:** VT's last-DNS for `goo.su` shows **MX `mxa/mxb.eu.mailgun.org`**, SPF `include:spf.unisender.ru` (Russian email service), SOA `goo.su.mail.ru` (Mail.ru DNS), self-hosted `ns1/ns2.goo.su` — infrastructure consistent with a platform that sends its own bulk mail, matching the AbuseIPDB spam-campaign reports below
-- **Documented SmokeLoader drop channel:** [URLhaus lists four `goo.su` URLs](https://urlhaus.abuse.ch/browse.php?search=goo.su) from mid-2023, every one tagged `dropped-by-SmokeLoader` — the same malware family as our VirusTotal verdict (§4.3), independently corroborated years before this campaign
-- **Still active in community feeds:** a full scan of the [OpenPhish community feed](https://openphish.com/feed.txt) (11 Dec 2026) contains `https://goo.su/UB3dx` as active phishing; our exact `goo.su/WJXe0` is not listed ([URLhaus search for `dreimbuko.buzz`](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) is also empty)
-- **Abuse reports:** [AbuseIPDB on `82.202.170.126`](https://www.abuseipdb.com/check/82.202.170.126) — **8 reports / 5 reporters** since 25 Aug 2026, five naming `goo.su` (JSC Datacenter, Moscow): spam-in-mail-body campaigns — **the same TTP as our email** — plus malware hosting ([`goo.su/Cv1Tb`](https://www.virustotal.com/gui/file/91cbc6afe22bf075b99157503801d8ef3b785a7344850c0cc2a3cf4922f4928c): 133 MB ZIP lure `Product_Inspection_Report…zip`, **18/59**, embedded `krpt.dll` **31/68**, Yephiler/Ravartar) and credential phishing (Banco Davivienda, Sep 2026). Score **9% "Caution"** = report staleness, not safety
-- **Server fingerprint:** [Shodan InternetDB](https://internetdb.shodan.io/82.202.170.126) shows only ports **80/443**, hostname `main.goo.su`, running **PHP 8.2.29** + Bootstrap 5.3.3 — Shodan associates 17 CVEs with the detected software versions (version-based association, *not* evidence of exploitation)
+- **The shortener runs its own mail stack:** VT's last-DNS for `goo[.]su` shows **MX `mxa/mxb.eu.mailgun.org`**, SPF `include:spf.unisender.ru` (Russian email service), SOA `goo[.]su[.]mail[.]ru` (Mail.ru DNS), self-hosted `ns1/ns2[.]goo[.]su` — infrastructure consistent with a platform that sends its own bulk mail, matching the AbuseIPDB spam-campaign reports below
+- **Documented SmokeLoader drop channel:** [URLhaus lists four `goo[.]su` URLs](https://urlhaus.abuse.ch/browse.php?search=goo.su) from mid-2023, every one tagged `dropped-by-SmokeLoader` — the same malware family as our VirusTotal verdict (§4.3), independently corroborated years before this campaign
+- **Still active in community feeds:** a full scan of the [OpenPhish community feed](https://openphish.com/feed.txt) (11 Dec 2026) contains `https://goo[.]su/UB3dx` as active phishing; our exact `goo[.]su/WJXe0` is not listed ([URLhaus search for `dreimbuko[.]buzz`](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) is also empty)
+- **Abuse reports:** [AbuseIPDB on `82.202.170.126`](https://www.abuseipdb.com/check/82.202.170.126) — **8 reports / 5 reporters** since 25 Aug 2026, five naming `goo[.]su` (JSC Datacenter, Moscow): spam-in-mail-body campaigns — **the same TTP as our email** — plus malware hosting ([`goo.su/Cv1Tb`](https://www.virustotal.com/gui/file/91cbc6afe22bf075b99157503801d8ef3b785a7344850c0cc2a3cf4922f4928c): 133 MB ZIP lure `Product_Inspection_Report…zip`, **18/59**, embedded `krpt.dll` **31/68**, Yephiler/Ravartar) and credential phishing (Banco Davivienda, Sep 2026). Score **9% "Caution"** = report staleness, not safety
+- **Server fingerprint:** [Shodan InternetDB](https://internetdb.shodan.io/82.202.170.126) shows only ports **80/443**, hostname `main[.]goo[.]su`, running **PHP 8.2.29** + Bootstrap 5.3.3 — Shodan associates 17 CVEs with the detected software versions (version-based association, *not* evidence of exploitation)
 - **VirusTotal IP verdict:** [2/92 engines](https://www.virustotal.com/gui/ip-address/82.202.170.126) flag the IP *Malware* (BitDefender, G-Data); community score **−3** (5 votes: four −1, one +1; the two public comments are junk). The IP's own TLS certificate is issued by **`O=ddos-guard`** (thumbprint `d4ea61c5…`, valid 2018–2028) — the shortener terminates DDoS-Guard TLS at the IP level, matching urlscan's `server: ddos-guard` header
 - **407 files communicate with this IP** (VT "Communicating Files") — the latest wave is Spanish-language invoice malspam (`.svg`/`.eml`: FACTURA, PAGO, COTIZACION lures), mostly with low detection counts — further proof the shortener is rented out across unrelated campaigns
 - **Hosting entity & abuse channel (RDAP):** **JSC Datacenter** / `webdc.ru` — network `RU-WEBDC-20031006`, LIR, Nagornoye Shosse 2, Khimki, Moscow region; RIPE abuse role **`AR46749-RIPE`**. Historical whois shows the range previously under SERVER-NET (Irkutsk, `abuse@irkserver.ru`) — a concrete address for abuse reports about the shortener's server
-- **Reverse-IP neighbors:** [HackerTarget](https://api.hackertarget.com/reverseiplookup/?q=82.202.170.126) resolves the IP to `goo.su` plus `puriva-life.com` — the neighbor has [0 OTX pulses](https://otx.alienvault.com/api/v1/indicators/domain/puriva-life.com/general), 0 urlscan scans, and an unreachable homepage; no evidence ties it to this campaign (unattributed co-host)
-- **IP's scan footprint:** urlscan [`page.ip:82.202.170.126`](https://urlscan.io/api/v1/search/?q=page.ip:82.202.170.126) — every scan touching the IP is part of the `goo.su` ecosystem (expired codes → localized 404 pages, one `share.google` hop); no other hosted property appears
+- **Reverse-IP neighbors:** [HackerTarget](https://api.hackertarget.com/reverseiplookup/?q=82.202.170.126) resolves the IP to `goo[.]su` plus `puriva-life.com` — the neighbor has [0 OTX pulses](https://otx.alienvault.com/api/v1/indicators/domain/puriva-life.com/general), 0 urlscan scans, and an unreachable homepage; no evidence ties it to this campaign (unattributed co-host)
+- **IP's scan footprint:** urlscan [`page.ip:82.202.170.126`](https://urlscan.io/api/v1/search/?q=page.ip:82.202.170.126) — every scan touching the IP is part of the `goo[.]su` ecosystem (expired codes → localized 404 pages, one `share.google` hop); no other hosted property appears
 - Our exact URL has never been scanned by anyone — [search for `page.url:"https://goo.su/WJXe0"` returns 0 results](https://urlscan.io/api/v1/search/?q=page.url%3A%22https%3A%2F%2Fgoo.su%2FWJXe0%22)
 
 **Conclusion:** rented space on a long-lived shared abuse platform — which is why individual codes leave little trace (§4.6).
@@ -389,13 +389,13 @@ Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.d
 
 ## 5. Attack profile
 
-- **Goal:** *suspected* credential harvesting — link resolves to `dreimbuko.buzz` (§4.3); payload page never captured (challenge + deflection, §4.7), consistent with **cloaking against automated visitors**; exact payload **unconfirmed**
+- **Goal:** *suspected* credential harvesting — link resolves to `dreimbuko[.]buzz` (§4.3); payload page never captured (challenge + deflection, §4.7), consistent with **cloaking against automated visitors**; exact payload **unconfirmed**
 - **Impersonating:** IFCO — Istanbul Fashion Connection (real brand: real domain per WHOIS, real logo loaded from `www.ifco.com.tr`)
 - **Delivery mechanism:** the message traveled a **pre-existing, legitimate sending path** — Mailtrap relay (`45.158.83.8`, redirects to the official `mailtrap.io`) authorized by the domain's own SPF/DKIM records, hence all checks passed
-- **Payload delivery:** a Russian-language lure paragraph (`Dear Вау! … бонус …`) spliced into an otherwise coherent English campaign template → `goo.su` shortener → `dreimbuko.buzz`. The original CTA button was left untouched and verified genuine (§4.5)
+- **Payload delivery:** a Russian-language lure paragraph (`Dear Вау! … бонус …`) spliced into an otherwise coherent English campaign template → `goo[.]su` shortener → `dreimbuko[.]buzz`. The original CTA button was left untouched and verified genuine (§4.5)
 - **Most likely compromise vector (hypothesis):** unauthorized use of an existing Mailtrap sending account configured for `mail.ifco.com.tr` (campaign `IFCO_Badge_Verification_EN` already present). Alternatives not excluded by the headers: leaked credentials, rogue insider/agency access, or compromise of a system that can trigger Mailtrap sends
 - **Why it works:** recipients (and mail filters) see `authentication: pass` and a real brand's template — the only red flags are the injected paragraph and the shortener
-- **Infrastructure signals:** `dreimbuko.buzz` — NameSilo, **27 Oct 2026**, Cloudflare from day one; `goo.su` — Russian AS (`82.202.170.126`/AS29182), REG.ru, negative community score; **11+ short codes** → same landing with date-stamped `kw=` tags (§4.6) — multi-day campaign, already tracked by sandboxes
+- **Infrastructure signals:** `dreimbuko[.]buzz` — NameSilo, **27 Oct 2026**, Cloudflare from day one; `goo[.]su` — Russian AS (`82.202.170.126`/AS29182), REG.ru, negative community score; **11+ short codes** → same landing with date-stamped `kw=` tags (§4.6) — multi-day campaign, already tracked by sandboxes
 
 ---
 
@@ -408,7 +408,7 @@ Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.d
 3. The only reliable human-readable signals were **content-level**: a language-inconsistent injected paragraph and a raw URL shortener inside a polished brand template.
 4. The landing evades analysis — the challenge stops scanners; the sandbox that passed it was deflected (§4.7).
 5. DMARC policy is `p=none` — monitoring only, no enforcement (§4.2).
-6. The **shortener** has a documented **SmokeLoader** history — VirusTotal crowdsourced context on the `goo.su` domain (Cluster25) and URLhaus's 2023 drop-channel entries (§4.3, §4.8). Our own payload page was never captured, so its family remains unconfirmed (§4.7, §5).
+6. The **shortener** has a documented **SmokeLoader** history — VirusTotal crowdsourced context on the `goo[.]su` domain (Cluster25) and URLhaus's 2023 drop-channel entries (§4.3, §4.8). Our own payload page was never captured, so its family remains unconfirmed (§4.7, §5).
 
 ### How to stay safe
 
@@ -426,31 +426,31 @@ Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.d
 |---------|---------------|
 | Gmail "Show original" | extracting raw headers + HTML source |
 | Manual header analysis | delivery-chain tracing, auth checks, hidden fields (`Feedback-ID`, `X-Mailer`) |
-| [urlscan.io](https://urlscan.io/) | visual page scan + safe redirect resolution of `goo.su` ([our scan](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/), [button scan](https://urlscan.io/result/01a26645-7678-7429-9326-290de3f13e64/)) |
-| urlscan search API | pivots on [`page.domain:dreimbuko.buzz`](https://urlscan.io/api/v1/search/?q=page.domain:dreimbuko.buzz) (campaign timeline, 21 scans) and [`page.domain:goo.su`](https://urlscan.io/api/v1/search/?q=page.domain:goo.su) (shortener profile: DDoS-Guard, ~9.5-year domain, other lures — §4.8) |
+| [urlscan.io](https://urlscan.io/) | visual page scan + safe redirect resolution of `goo[.]su` ([our scan](https://urlscan.io/result/01a26627-d8d3-73fa-9416-55e2c3a8bb20/), [button scan](https://urlscan.io/result/01a26645-7678-7429-9326-290de3f13e64/)) |
+| urlscan search API | pivots on [`page.domain:dreimbuko[.]buzz`](https://urlscan.io/api/v1/search/?q=page.domain:dreimbuko.buzz) (campaign timeline, 21 scans) and [`page.domain:goo[.]su`](https://urlscan.io/api/v1/search/?q=page.domain:goo.su) (shortener profile: DDoS-Guard, ~9.5-year domain, other lures — §4.8) |
 | [HybridAnalysis](https://www.hybrid-analysis.com/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af) | sandbox detonation of the landing URL — challenge solved, then deflected (§4.7) |
-| VirusTotal | [domain `goo.su`](https://www.virustotal.com/gui/domain/goo.su) (6/92), [domain `dreimbuko.buzz`](https://www.virustotal.com/gui/domain/dreimbuko.buzz) (0/92 headline + 4 non-clean), [IP `82.202.170.126`](https://www.virustotal.com/gui/ip-address/82.202.170.126) (2/92), [IP `45.158.83.8`](https://www.virustotal.com/gui/ip-address/45.158.83.8) (0/92), URL reports (shortener link, landing) — see §4.3 |
+| VirusTotal | [domain `goo[.]su`](https://www.virustotal.com/gui/domain/goo.su) (6/92), [domain `dreimbuko.buzz`](https://www.virustotal.com/gui/domain/dreimbuko.buzz) (0/92 headline + 4 non-clean), [IP `82[.]202[.]170[.]126`](https://www.virustotal.com/gui/ip-address/82.202.170.126) (2/92), [IP `45.158.83.8`](https://www.virustotal.com/gui/ip-address/45.158.83.8) (0/92), URL reports (shortener link, landing) — see §4.3 |
 | WHOIS / RDAP | domain registration data (`.tr` registry whois; NameSilo WHOIS history via VT) |
 | DNS lookup tool | verifying SPF/MX/NS records of the impersonated domain |
-| AlienVault OTX API | pulse counts: [`dreimbuko.buzz`](https://otx.alienvault.com/api/v1/indicators/domain/dreimbuko.buzz/general) = 0, [`goo.su`](https://otx.alienvault.com/api/v1/indicators/domain/goo.su/general) = 50 (known-abused shortener), [`82.202.170.126`](https://otx.alienvault.com/api/v1/indicators/IPv4/82.202.170.126/general) = 0 (RU, AS29182), `mailtrap.live` + `mailtrapsend.com` = 0 (relay domains clean) |
-| [URLhaus (HTML browse)](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) | API was down; HTML search: [`dreimbuko.buzz`](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) = 0 URLs, [`goo.su`](https://urlhaus.abuse.ch/browse.php?search=goo.su) = 4 URLs all tagged `dropped-by-SmokeLoader` (2023) |
+| AlienVault OTX API | pulse counts: [`dreimbuko[.]buzz`](https://otx.alienvault.com/api/v1/indicators/domain/dreimbuko.buzz/general) = 0, [`goo[.]su`](https://otx.alienvault.com/api/v1/indicators/domain/goo.su/general) = 50 (known-abused shortener), [`82.202.170.126`](https://otx.alienvault.com/api/v1/indicators/IPv4/82.202.170.126/general) = 0 (RU, AS29182), `mailtrap.live` + `mailtrapsend.com` = 0 (relay domains clean) |
+| [URLhaus (HTML browse)](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) | API was down; HTML search: [`dreimbuko[.]buzz`](https://urlhaus.abuse.ch/browse.php?search=dreimbuko.buzz) = 0 URLs, [`goo[.]su`](https://urlhaus.abuse.ch/browse.php?search=goo.su) = 4 URLs all tagged `dropped-by-SmokeLoader` (2023) |
 | [OpenPhish community feed](https://openphish.com/feed.txt) | full active-phishing feed scan (11 Dec 2026) — landing absent, `goo.su/UB3dx` present |
 | [MalwareBazaar](https://bazaar.abuse.ch/sample/71a00531b5e27af8d193574c2411234892d059a13a7c0013fca1c595c54f66af/) | hash lookup of the HybridAnalysis URL-sample — no records |
-| [AbuseIPDB](https://www.abuseipdb.com/check/82.202.170.126) | abuse history of `82.202.170.126` — 8 reports / 5 reporters since Aug 2026, all tied to `goo.su`; confidence 9% "Caution" (decaying) |
-| [Wayback Machine CDX](https://web.archive.org/cdx/search/cdx?url=dreimbuko.buzz&output=json) | archive check — 0 snapshots of the landing and of `goo.su/WJXe0` |
+| [AbuseIPDB](https://www.abuseipdb.com/check/82.202.170.126) | abuse history of `82.202.170.126` — 8 reports / 5 reporters since Aug 2026, all tied to `goo[.]su`; confidence 9% "Caution" (decaying) |
+| [Wayback Machine CDX](https://web.archive.org/cdx/search/cdx?url=dreimbuko.buzz&output=json) | archive check — 0 snapshots of the landing and of `goo[.]su/WJXe0` |
 | [Google Safe Browsing](https://transparencyreport.google.com/safe-browsing/search?url=https://dreimbuko.buzz/) | transparency report — "No unsafe content found" (11 Dec 2026) |
 | [Cisco Talos](https://talosintelligence.com/reputation_center/lookup?search=dreimbuko.buzz) | reputation lookup — Unknown, not on the block list |
 | [CertSpotter](https://api.certspotter.com/v1/issuances?domain=dreimbuko.buzz&include_subdomains=true&expand=dns_names) | certificate transparency — 5 wildcard certs, 3 issued within the first minute of the domain's life |
 | [Shodan InternetDB](https://internetdb.shodan.io/82.202.170.126) | host fingerprint of the shortener's server — ports, PHP version, version-associated CVEs |
-| [HackerTarget reverse IP](https://api.hackertarget.com/reverseiplookup/?q=82.202.170.126) | co-hosted domains on `82.202.170.126` |
+| [HackerTarget reverse IP](https://api.hackertarget.com/reverseiplookup/?q=82.202.170.126) | co-hosted domains on `82[.]202[.]170[.]126` |
 | [Netcraft](https://sitereport.netcraft.com/?url=http://dreimbuko.buzz) / Spamhaus / SURBL | site report — "Date first seen: New"; blocklist DNS queries (DBL, ZEN ×2 IPs, `multi.surbl`) — **all not listed** (NXDOMAIN) |
-| Google exact-match dorking | `"dreimbuko.buzz"`, `"IFCO_Badge_Verification_EN"`, `"u4193706817"` — **0 results each** (§8) |
+| Google exact-match dorking | `"dreimbuko[.]buzz"`, `"IFCO_Badge_Verification_EN"`, `"u4193706817"` — **0 results each** (§8) |
 
 ---
 
 ## 8. Open leads & further research
 
-**Actions taken:** abuse reports filed from a separate reporter mailbox — `abuse@mailtrap.io` (primary: compromised sending account), `ifas@itkib.org.tr` (brand contact from the official IFCO contact page; the original email PDF attached to both), `abuse@netcrafters.host` (RIPE `AR46749-RIPE`, for `v2.goo.su` / `82.148.227.216`) — all three confirmed from the sender's Sent folder:
+**Actions taken:** abuse reports filed from a separate reporter mailbox — `abuse@mailtrap.io` (primary: compromised sending account), `ifas@itkib.org.tr` (brand contact from the official IFCO contact page; the original email PDF attached to both), `abuse@netcrafters.host` (RIPE `AR46749-RIPE`, for `v2[.]goo[.]su` / `82.148.227.216`) — all three confirmed from the sender's Sent folder:
 
 ![Abuse reports filed — Sent folder](screenshots/abuse_reports.png)
 
@@ -459,7 +459,7 @@ Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.d
 **Negative results worth keeping:**
 
 - VirusTotal file lookup of the HybridAnalysis URL-sample hash (SHA-256 `71a00531…`, MD5 `92042d47…`): **no file entity** — the hash is also *not* sha256 of any plain variant of the landing URL (verified locally); the landing **URL entity** does exist and is recorded in §4.3
-- Google exact-match dorks: `"dreimbuko.buzz"`, [`"IFCO_Badge_Verification_EN"`](https://www.google.com/search?q=%22IFCO_Badge_Verification_EN%22) (Feedback-ID), [`"u4193706817"`](https://www.google.com/search?q=%22u4193706817%22) (tracking host) — all **0 results**: no indexed footprint, no other public reports of this campaign. Bing no relevant hits; DuckDuckGo (HTTP 500) and Mojeek (captcha) blocked
-- Tried and failed/inconclusive: SpamCop, archive.ph, GreyNoise (fetch errors); PhishTank search did not filter; FortiGuard web-filter lookup (captcha); IBM X-Force Exchange (login-gated); AlienVault OTX API for `goo.su` unreachable in the final sweep (2 attempts — the earlier count of 50 pulses stands; the campaign itself has 0 pulses)
+- Google exact-match dorks: `"dreimbuko[.]buzz"`, [`"IFCO_Badge_Verification_EN"`](https://www.google.com/search?q=%22IFCO_Badge_Verification_EN%22) (Feedback-ID), [`"u4193706817"`](https://www.google.com/search?q=%22u4193706817%22) (tracking host) — all **0 results**: no indexed footprint, no other public reports of this campaign. Bing no relevant hits; DuckDuckGo (HTTP 500) and Mojeek (captcha) blocked
+- Tried and failed/inconclusive: SpamCop, archive.ph, GreyNoise (fetch errors); PhishTank search did not filter; FortiGuard web-filter lookup (captcha); IBM X-Force Exchange (login-gated); AlienVault OTX API for `goo[.]su` unreachable in the final sweep (2 attempts — the earlier count of 50 pulses stands; the campaign itself has 0 pulses)
 
 **Boundary:** capturing the live payload would require a real browser from a residential IP against live phishing infrastructure — outside this study's safe methodology (§4.7). Everything enumerable was enumerated.
