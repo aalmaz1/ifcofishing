@@ -400,7 +400,7 @@ From:      Itty Bitty Book <emails@emails.ittybittybook.com>
 Template:  "Welcome to the Itty Pal Perks!" + "Verify Email Address" CTA
 Injection: Hello Вам передадут 131325 руб. забрать тут: https://goo.su/1D2cv
            (repeated) — same structure as the IFCO sample's greeting line
-Fallback:  ittybittybook.com/referrer/verify-email/10011/45a4b747f955b1967aa8cb5ea6b155bc0ab788c
+Fallback:  ittybittybook.com/referrer/verify-email/10011/45a4b747f955b1967aa8cb5eab6b155bc0ab788c
 ```
 
 ![Second sample — Itty Pal Perks email](screenshots/second_sample.png)
