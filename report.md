@@ -454,7 +454,7 @@ Profile of `goo[.]su` (a shortener the attacker does not own) — urlscan [`page
 
 ![Abuse reports filed — Sent folder](screenshots/abuse_reports.png)
 
-**Response from Mailtrap (12 Dec 2026):** their abuse team replied that they reviewed the send, stated it is *not a phishing attempt*, and attributed it to *someone entering the recipient's address into an unprotected web form* — the message was sent automatically in response to that submission; no action needed, and they *notified the sender to secure the form*. This explains a delivery trigger but does not address the message content: the injected lure paragraph and the redirect chain to a phishing landing (§1, §4.3, §4.7) are unexplained by the form-submission model. Recorded here as the provider's official position:
+**Response from Mailtrap (12 Dec 2026, helpdesk ref `HS:3542721104-157115`):** their abuse team replied that they reviewed the send, stated it is *not a phishing attempt*, and attributed it to *someone entering the recipient's address into an unprotected web form* — the message was sent automatically in response to that submission; no action needed, and they *notified the sender to secure the form*. This explains a delivery trigger but does not address the message content: the injected lure paragraph and the redirect chain to a phishing landing (§1, §4.3, §4.7) are unexplained by the form-submission model. Recorded here as the provider's official position:
 
 ![Mailtrap abuse response](screenshots/mailtrap_response.png)
 
