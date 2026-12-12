@@ -15,7 +15,7 @@ A phishing email impersonating **IFCO (Istanbul Fashion Connection)** passed **S
 | Injected lure | `Dear Вау! … бонус …` + `https://goo.su/WJXe0` |
 | Shortener reputation | VirusTotal 6/92 (domain) and 9/93 (URL), community −76, REG.ru, SmokeLoader history (VT + URLhaus 2023); served from a Russian AS |
 | Shortener server | `82.202.170.126` (AS29182, JSC Datacenter/webdc.ru, Moscow): AbuseIPDB 8 reports, VT 2/92 *Malware*, DDoS-Guard TLS, PHP 8.2.29 |
-| Final destination | `dreimbuko.buzz` — born ready-made 27 Oct 2026 (reg + TLS + DNS same day), Cloudflare-only passive DNS, **payload never captured by design**: 21/21 scans and VT end at the challenge; the one sandbox that solved it got 302 → google.com |
+| Final destination | `dreimbuko.buzz` — born ready-made 27 Oct 2026 (reg + TLS + DNS same day), Cloudflare-only passive DNS, **payload never captured by design**: 28/28 scans and VT end at the challenge; the one sandbox that solved it got 302 → google.com |
 | Campaign scale | at least **11 `goo.su` short codes** feed the same landing with date-stamped `kw=` tags; active since ≥16 Nov 2026 |
 | DMARC policy | `p=none` (monitoring only) |
 
