@@ -450,7 +450,9 @@ Profile of `goo.su` (a shortener the attacker does not own) — urlscan [`page.d
 
 ## 8. Open leads & further research
 
-**Actions taken:** abuse reports filed from a separate reporter mailbox — `abuse@mailtrap.io` (primary: compromised sending account), `ifas@itkib.org.tr` (brand contact from the official IFCO contact page; the original email PDF attached to both), `abuse@netcrafters.host` (RIPE `AR46749-RIPE`, for `v2.goo.su` / `82.148.227.216`) — all three confirmed from the sender's Sent folder
+**Actions taken:** abuse reports filed from a separate reporter mailbox — `abuse@mailtrap.io` (primary: compromised sending account), `ifas@itkib.org.tr` (brand contact from the official IFCO contact page; the original email PDF attached to both), `abuse@netcrafters.host` (RIPE `AR46749-RIPE`, for `v2.goo.su` / `82.148.227.216`) — all three confirmed from the sender's Sent folder:
+
+![Abuse reports filed — Sent folder](screenshots/abuse_reports.png)
 
 **Exhausted (results in §4):** archives (Wayback 0 snapshots), sandboxes (HybridAnalysis: challenge solved then deflected, §4.7), reputation feeds (VirusTotal, Google Safe Browsing, Cisco Talos, OpenPhish, URLhaus, AbuseIPDB, AlienVault OTX, MalwareBazaar), certificate transparency (5 wildcard certs), server fingerprint (Shodan, HackerTarget), brand baseline (urlscan / OTX / VirusTotal all clean), campaign dorking.
 
