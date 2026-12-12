@@ -389,13 +389,37 @@ Profile of `goo[.]su` (a shortener the attacker does not own) — urlscan [`page
 
 ---
 
+### 4.9 Cross-template second sample (same day)
+
+**Source:** a second phishing email to the same mailbox, received **11 Dec 2026 at 01:18 local** (≈15.5 h before the IFCO sample's 16:52), filed to **Spam** with Gmail's note that *"similar messages were previously recognized as spam"* — evidence of batch sending across templates.
+
+```text
+Subject:   Verify Your Ambassador Account Email
+From:      Itty Bitty Book <emails@emails.ittybittybook.com>
+Template:  "Welcome to the Itty Pal Perks!" + "Verify Email Address" CTA
+Injection: Hello Вам передадут 131325 руб. забрать тут: https://goo.su/1D2cv
+           (repeated) — same structure as the IFCO sample's greeting line
+Fallback:  ittybittybook.com/verify-email/10011/45d4b747655b1967aa18cb5ea16b155bc0ab788c
+```
+
+![Second sample — Itty Pal Perks email](screenshots/second_sample.png)
+
+**Checks (12 Dec 2026):**
+
+- New short code **`1D2cv`** — [0 urlscan scans](https://urlscan.io/api/v1/search/?q=page.url:%22https://goo.su/1D2cv%22): destination unknown; resolving it would require clicking a live phishing link — out of scope (§8)
+- `ittybittybook.com` — [0 urlscan scans](https://urlscan.io/api/v1/search/?q=page.domain:ittybittybook.com); registered **2020-11-16** (Verisign RDAP), registrar GoDaddy (`abuse@godaddy.com`), NS `ns35/36.domaincontrol.com`, SPF `include:secureserver.net`, MX `mail.ittybittybook.com`, A **`44.205.85.193`** = AWS EC2 `AMAZON-IAD` (ARIN, direct — not proxied): a 6-year-old domain on shared hosting — either a real service whose signup flow is abused the same way, or a compromised one; headers not captured (Gmail UI only)
+
+**Why it matters:** the same TTP in a second, unrelated template (`Hello {lure}` vs `Dear {lure}`) — corroborates the form-field-injection reading (§5) and Mailtrap's form-trigger reply (§8).
+
+---
+
 ## 5. Attack profile
 
 - **Goal:** *suspected* credential harvesting — link resolves to `dreimbuko[.]buzz` (§4.3); payload page never captured (challenge + deflection, §4.7), consistent with **cloaking against automated visitors**; exact payload **unconfirmed**
 - **Impersonating:** IFCO — Istanbul Fashion Connection (real brand: real domain per WHOIS, real logo loaded from `www.ifco.com.tr`)
 - **Delivery mechanism:** the message traveled a **pre-existing, legitimate sending path** — Mailtrap relay (`45.158.83.8`, redirects to the official `mailtrap.io`) authorized by the domain's own SPF/DKIM records, hence all checks passed
 - **Payload delivery:** a Russian-language lure paragraph (`Dear Вау! … бонус …`) spliced into an otherwise coherent English campaign template → `goo[.]su` shortener → `dreimbuko[.]buzz`. The original CTA button was left untouched and verified genuine (§4.5)
-- **Most likely compromise vector (hypothesis):** unauthorized use of an existing Mailtrap sending account configured for `mail.ifco.com.tr` (campaign `IFCO_Badge_Verification_EN` already present). Alternatives not excluded by the headers: leaked credentials, rogue insider/agency access, or compromise of a system that can trigger Mailtrap sends
+- **Most likely compromise vector (hypothesis):** **form-field injection via unprotected web forms** — the recipient's address is submitted to public forms whose transactional templates render a greeting/name field, with the lure text (including the shortener link) riding in that field. Supporting evidence: Mailtrap's abuse reply attributes the send to an unprotected form trigger (§8); the CTA carried a genuine badge token generated for this exact recipient (§4.5); and a second email to the same mailbox the same day shows the same `greeting {lure}` structure in an unrelated platform's template (§4.9). No account compromise is required. Alternatives not excluded by the headers: template-level access (leaked credentials, rogue insider/agency)
 - **Why it works:** recipients (and mail filters) see `authentication: pass` and a real brand's template — the only red flags are the injected paragraph and the shortener
 - **Infrastructure signals:** `dreimbuko[.]buzz` — NameSilo, **27 Oct 2026**, Cloudflare from day one; `goo[.]su` — Russian AS (`82.202.170.126`/AS29182), REG.ru, negative community score; **11+ short codes** → same landing with date-stamped `kw=` tags (§4.6) — multi-day campaign, already tracked by sandboxes
 
@@ -468,6 +492,7 @@ Profile of `goo[.]su` (a shortener the attacker does not own) — urlscan [`page
 
 - VirusTotal file lookup of the HybridAnalysis URL-sample hash (SHA-256 `71a00531…`, MD5 `92042d47…`): **no file entity** — the hash is also *not* sha256 of any plain variant of the landing URL (verified locally); the landing **URL entity** does exist and is recorded in §4.3
 - Google exact-match dorks: `"dreimbuko[.]buzz"`, [`"IFCO_Badge_Verification_EN"`](https://www.google.com/search?q=%22IFCO_Badge_Verification_EN%22) (Feedback-ID), [`"u4193706817"`](https://www.google.com/search?q=%22u4193706817%22) (tracking host) — all **0 results**: no indexed footprint, no other public reports of this campaign. Bing no relevant hits; DuckDuckGo (HTTP 500) and Mojeek (captcha) blocked
+- `goo[.]su/1D2cv` (second sample, §4.9): **0 urlscan scans** — destination unknown; resolving it would require clicking a live phishing link (out of scope)
 - Tried and failed/inconclusive: SpamCop, archive.ph, GreyNoise (fetch errors); PhishTank search did not filter; FortiGuard web-filter lookup (captcha); IBM X-Force Exchange (login-gated); AlienVault OTX API for `goo[.]su` unreachable in the final sweep (2 attempts — the earlier count of 50 pulses stands; the campaign itself has 0 pulses)
 
 **Boundary:** capturing the live payload would require a real browser from a residential IP against live phishing infrastructure — outside this study's safe methodology (§4.7). Everything enumerable was enumerated.
