@@ -4,7 +4,7 @@
 > **Mail provider:** Gmail
 > **Attack type:** credential harvesting (suspected) — phishing delivered over **legitimate** transactional-email infrastructure
 > **Severity:** medium–high — hostile content delivered through fully authenticated legitimate infrastructure; final redirect target identified (`dreimbuko.buzz`), payload page itself not captured (Cloudflare challenge)
-> **Evidence:** [ifco-email-print.pdf](evidence/ifco-email-print.pdf)
+> **Evidence:** [ifco-email-print-sujon.pdf](evidence/ifco-email-print-sujon.pdf)
 
 ---
 
