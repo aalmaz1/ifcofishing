@@ -491,7 +491,7 @@ Fallback:  ittybittybook.com/referrer/verify-email/10011/45a4b747f955b1967aa8cb5
 
 **Revised response from Mailtrap (17 Dec 2026, 06:23, same thread):** after reviewing the case again, the abuse team **reversed the initial assessment**: the email *did contain a phishing link*; the sending account was *legitimate with no evidence of compromise*; the organization's contact form *was not protected against automated submissions*, and the attacker *submitted the recipient's address along with the Russian-language text and the `goo[.]su` link*, which was then included in an otherwise legitimate automated email. They explain this is why SPF/DKIM passed (the checks validated the sending path, not the form-submitted content), advise not to open the link and — if any personal information or credentials were entered — to *change the affected passwords as a precaution*, state they have asked the sender to protect the form and are *reviewing how to identify this type of abuse more effectively*, and **apologize for the confusion caused by their initial response**. This confirms the form-field-injection vector (§5) and resolves the tension with the injected lure.
 
-![Mailtrap revised response](screenshots/mailtrap_response_v2.png)
+![Mailtrap revised response](screenshots/mailtrap_response_v2.jpg)
 
 **Exhausted (results in §4):** archives (Wayback 0 snapshots), sandboxes (HybridAnalysis: challenge solved then deflected, §4.7), reputation feeds (VirusTotal, Google Safe Browsing, Cisco Talos, OpenPhish, URLhaus, AbuseIPDB, AlienVault OTX, MalwareBazaar), certificate transparency (5 wildcard certs), server fingerprint (Shodan, HackerTarget), brand baseline (urlscan / OTX / VirusTotal all clean), campaign dorking.
 
