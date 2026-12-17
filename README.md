@@ -4,7 +4,7 @@ OSINT analysis of a real phishing email: from a raw message in the inbox to a fu
 
 ## TL;DR
 
-A phishing email impersonating **IFCO (Istanbul Fashion Connection)** passed **SPF, DKIM, and DMARC — all three checks** — because it was sent through the legitimate Mailtrap transactional-email account of the real domain. The hostile part was a single injected Russian-language paragraph with a `goo[.]su` shortener resolving to a **1-month-old `.buzz` domain behind Cloudflare**, with a Russian-AS IP in the contacted addresses.
+A phishing email impersonating **IFCO (Istanbul Fashion Connection)** passed **SPF, DKIM, and DMARC — all three checks** — because it was sent through the legitimate Mailtrap transactional-email account of the real domain. The hostile part was a single injected Russian-language paragraph with a `goo[.]su` shortener resolving to a **6-week-old `.buzz` domain behind Cloudflare**, with a Russian-AS IP in the contacted addresses.
 
 **The lesson:** `authentication: pass` proves the *path* is authorized — it says nothing about the *content*.
 
